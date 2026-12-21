@@ -412,6 +412,35 @@ body.live:not(.focus) .howto #resetBtn{display:none}
   .teamlist{grid-template-columns:1fr}
 }
 
+/* ---------------- GLOBAL RANKING ---------------- */
+.gbcard .prow{gap:10px}
+.gbrow .pt{font-size:15px}
+.gbrow .gbpts{margin-left:-4px}
+.gbrow.top{background:var(--o50)}
+.gbrow.r1 .rk{color:#B45309;font-size:15px}
+.gbrow.r2 .rk{color:#0369A1}
+.gbrow.r3 .rk{color:#15803D}
+.gbrow.me{border-color:var(--o600);background:rgba(255,237,213,.8)}
+.gbgap{text-align:center;color:var(--ink3);font-weight:900;letter-spacing:.3em;line-height:1}
+.gbline{margin:12px auto;padding:10px 14px;border:2px solid var(--o300);border-radius:14px;background:var(--o50);font-size:13px;font-weight:700;color:var(--ink2);max-width:640px;text-align:center}
+.gbline b{color:var(--o700)}
+#gbStatus.chip-red{cursor:pointer}
+
+/* ---------------- PROGRESS: titles, badges, practice, share ---------------- */
+.pgcard .pgprac{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:14px;border:2px dashed var(--o300);border-radius:18px;background:var(--o50)}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
+.bdg{position:relative;display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 6px 8px;border-radius:16px;border:2px solid var(--o300);background:#fff;color:var(--ink);font:inherit;cursor:pointer;text-align:center;transition:transform .12s}
+.bdg:hover{transform:translateY(-1px)}
+.bdg .bi{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:var(--o100);color:var(--o700);border:2px solid var(--o500)}
+.bdg .bi svg{width:22px;height:22px}
+.bdg .bn{font-size:11px;font-weight:800;line-height:1.2}
+.bdg.off{background:#F8FAFC;border-color:var(--line);color:var(--mute)}
+.bdg.off .bi{background:#E2E8F0;color:#64748B;border-color:#94A3B8;opacity:.75}
+.bdg em{position:absolute;top:-7px;right:-4px;font-style:normal;font-size:9px;font-weight:900;background:var(--o600);color:#fff;border-radius:99px;padding:2px 7px;box-shadow:0 2px 6px rgba(234,88,12,.4)}
+.lv{flex:none;font-size:10px;font-weight:900;color:var(--o800);background:var(--o100);border:1px solid var(--o300);border-radius:99px;padding:1px 7px;white-space:nowrap}
+#prModal .sheet{max-width:640px}
+#shImg{display:block;max-height:62vh;object-fit:contain;background:var(--o50)}
+
 </style>
 </head>
 <body class="noselect">
@@ -461,13 +490,61 @@ body.live:not(.focus) .howto #resetBtn{display:none}
           <h2 class="h2" style="margin-top:8px">Play live with your class</h2>
           <p class="sub">Everyone joins from their own phone with a room code. Teams collect points at the same time and the leaderboard updates live.</p>
         </div>
-        <button id="liveStatus" class="chip" type="button">Checking server...</button>
+        <button id="liveStatus" class="chip" type="button">Checking connection...</button>
       </div>
       <div class="row wrapx mt16">
         <button id="liveCreateBtn" class="btn btn-primary" type="button" disabled>Create a live room</button>
         <div class="row" style="flex:1 1 240px;min-width:0"><input id="liveJoinCode" class="input code" type="text" maxlength="5" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" disabled><button id="liveJoinBtn" class="btn btn-soft" type="button" disabled>Join</button></div>
       </div>
-      <p id="liveHint" class="small muted mt12 hidden">Live rooms need the game server. Open the game from the server link (see the README), then this card turns on.</p>
+      <p id="liveHint" class="small muted mt12 hidden">Live rooms need an internet connection that allows live (WebSocket) traffic. Try mobile data or another Wi-Fi, then tap the status above to test again.</p>
+    </div>
+
+    <div id="gbCard" class="card pad livecard gbcard">
+      <div class="row between wrapx">
+        <div style="min-width:0;flex:1 1 260px">
+          <span class="chip chip-solid">New · Global ranking</span>
+          <h2 id="gbTitle" class="h2" style="margin-top:8px">Rank against every player</h2>
+          <p id="gbSub" class="sub"></p>
+        </div>
+        <span id="gbStatus" class="chip">Connecting...</span>
+      </div>
+      <div id="gbForm" class="row wrapx mt16">
+        <input id="gbName" class="input" type="text" maxlength="20" placeholder="Your nickname" autocomplete="off" spellcheck="false" style="flex:1 1 200px;min-width:0">
+        <button id="gbJoin" class="btn btn-primary" type="button">Join the ranking</button>
+        <button id="gbCancel" class="btn btn-ghost btn-sm hidden" type="button">Cancel</button>
+      </div>
+      <p id="gbErr" class="err hidden"></p>
+      <p id="gbPrivacy" class="small muted mt12">Your nickname and points are visible to every player. Use a nickname, not your full name or phone number.</p>
+      <div id="gbList" class="plist gbl mt16"></div>
+      <div class="row between wrapx mt12">
+        <div class="row wrapx" style="gap:8px">
+          <button id="gbMore" class="btn btn-soft btn-sm" type="button">Show top 25</button>
+          <button id="gbEdit" class="btn btn-ghost btn-sm hidden" type="button">Change nickname</button>
+          <button id="gbLeave" class="btn btn-ghost btn-sm hidden" type="button">Leave ranking</button>
+        </div>
+        <span id="gbNote" class="small muted"></span>
+      </div>
+    </div>
+
+    <div id="pgCard" class="card pad livecard pgcard">
+      <div class="row between wrapx">
+        <div style="min-width:0;flex:1 1 260px">
+          <span class="chip chip-solid">New · Your progress</span>
+          <h2 id="pgTitle" class="h2" style="margin-top:8px">Bone Rookie</h2>
+          <p id="pgSub" class="sub"></p>
+        </div>
+        <span id="pgLv" class="chip">Level 1 of 8</span>
+      </div>
+      <div class="bar" style="height:12px"><i id="pgBar" style="width:0%"></i></div>
+      <p id="pgNext" class="small muted mt8"></p>
+      <div class="row between wrapx mt16"><h3 class="h3">Badges</h3><span id="pgCount" class="small muted"></span></div>
+      <div id="pgBadges" class="badges mt8"></div>
+      <p id="pgInfo" class="small muted mt8">Tap a badge to see how to unlock it.</p>
+      <div class="pgprac mt16">
+        <div style="min-width:0;flex:1 1 220px"><h3 class="h3">Study mode</h3><p id="pgWeak" class="sub" style="font-size:13px"></p></div>
+        <button id="pgPractice" class="btn btn-primary" type="button">Practice 10 questions</button>
+      </div>
+      <div class="row wrapx mt12"><button id="pgShare" class="btn btn-soft btn-sm" type="button">Share my card</button></div>
     </div>
 
     <div class="grid lobby-top">
@@ -681,11 +758,54 @@ body.live:not(.focus) .howto #resetBtn{display:none}
     <div class="scroll-x"><table class="tbl" id="endTable"></table></div>
     <div id="awards" class="awards"></div>
     <details id="review" class="rev"><summary id="reviewSum">Review</summary><div id="reviewList"></div></details>
+    <p id="gbEnd" class="gbline hidden"></p>
     <div class="row wrapx" style="justify-content:center">
       <button id="endBack" class="btn btn-primary" type="button">Back to the game</button>
+      <button id="endShare" class="btn btn-soft hidden" type="button">Share my result</button>
+      <button id="endPractice" class="btn btn-soft hidden" type="button">Practice weak topics</button>
       <button id="endCsv" class="btn btn-soft" type="button">Save results (.csv)</button>
       <button id="endAgain" class="btn btn-ghost" type="button">Rematch (same teams)</button>
       <button id="endNew" class="btn btn-ghost" type="button">New match</button>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PRACTICE MODE ==================== -->
+<div id="prModal" class="modal hidden top" role="dialog" aria-modal="true" aria-labelledby="prPrompt">
+  <div class="sheet">
+    <div id="prQ">
+      <div class="row between wrapx mb12" style="padding-bottom:12px;border-bottom:2px solid var(--o100)">
+        <div class="row wrapx"><span class="chip chip-solid">Practice</span><span id="prNum" class="chip">Question 1 of 10</span><span id="prTopic" class="chip">Topic</span></div>
+        <button id="prQuit" class="btn btn-ghost btn-sm" type="button">Quit</button>
+      </div>
+      <div class="bar"><i id="prBar" style="width:0%"></i></div>
+      <p id="prFocus" class="small muted mt8"></p>
+      <h3 id="prPrompt" class="qprompt mt12"></h3>
+      <div id="prOpts" class="opts"></div>
+      <div id="prFb" class="fb hidden"><b id="prFbHead"></b><p id="prFbBody"></p></div>
+      <div class="row" style="justify-content:flex-end"><button id="prNext" class="btn btn-primary hidden" type="button">Next question</button></div>
+    </div>
+    <div id="prRes" class="hidden" style="text-align:center">
+      <span class="chip chip-solid">Practice finished</span>
+      <h2 id="prScore" class="h2" style="font-size:34px;margin:8px 0 2px"></h2>
+      <p id="prMsg" class="sub" style="font-size:13px"></p>
+      <p id="prNew" class="gbline hidden"></p>
+      <div id="prMiss" style="text-align:left"></div>
+      <div class="row wrapx" style="justify-content:center;margin-top:14px"><button id="prAgain" class="btn btn-primary" type="button">Practice again</button><button id="prClose" class="btn btn-ghost" type="button">Close</button></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== SHARE CARD ==================== -->
+<div id="shModal" class="modal hidden top" role="dialog" aria-modal="true" aria-label="Share your result">
+  <div class="sheet" style="max-width:460px;text-align:center">
+    <h3 class="h2">Share your result</h3>
+    <img id="shImg" alt="Your Bone Lab result card" style="width:100%;height:auto;border-radius:16px;border:2px solid var(--o300);margin:12px 0">
+    <p id="shMsg" class="small muted" style="min-height:18px"></p>
+    <div class="row wrapx" style="justify-content:center;margin-top:8px">
+      <button id="shSend" class="btn btn-primary" type="button">Share</button>
+      <button id="shSave" class="btn btn-soft" type="button">Save picture</button>
+      <button id="shClose" class="btn btn-ghost" type="button">Close</button>
     </div>
   </div>
 </div>
@@ -727,228 +847,378 @@ body.live:not(.focus) .howto #resetBtn{display:none}
 (function(){
 'use strict';
 /* =====================================================================
-   QUESTION BANK — every item comes only from the Kinesiology 2 Chapter 1 pages
-   (Body regions, Composition, Macroscopic / Microscopic structure,
-    Bone cells, Structure of bone, Figures 1-1 and 2-1).
+   QUESTION BANK - taken from "Kinesiology 2 - Chapter 1 Question Bank"
+   (100 multiple choice + 25 true/false, text only, every item has its marked answer
+    and the explanation printed in that document).
    Format: Q(topic, level 1-3, prompt, [correct, wrong, wrong, wrong], explanation)
+           TF(topic, level, statement, isTrue, explanation)   (two options: True / False)
    ===================================================================== */
 const QB = [];
 const Q = (t, d, q, o, e) => QB.push({ id: QB.length, t, d, q, o, e });
+const TF = (t, d, q, truth, e) => QB.push({ id: QB.length, t, d, q: 'True or False: ' + q, o: truth ? ['True', 'False'] : ['False', 'True'], e, tf: true });
 
-const T_COMP = 'Composition', T_REG = 'Body regions', T_MAC = 'Macroscopic structure', T_POR = 'Pores',
-      T_MIC = 'Microscopic structure', T_CEL = 'Bone cells', T_STR = 'Structure of bone';
 
-/* ---- Composition ---- */
-Q(T_COMP,1,'Bone is made of what proportion of organic (living) material?',
-  ['One-third','Two-thirds','One-half','One-quarter'],
-  'Bone is one-third organic (living) material and two-thirds inorganic (nonliving) material.');
-Q(T_COMP,1,'Which part of bone gives it elasticity?',
-  ['Organic material','Inorganic material','Hyaline cartilage','Bone marrow'],
-  'The organic material gives the bone elasticity, whereas the inorganic material provides hardness and strength.');
-Q(T_COMP,1,'Which part of bone provides hardness and strength?',
-  ['Inorganic material','Organic material','Periosteum','Medullary marrow'],
-  'The inorganic (nonliving) material provides hardness and strength, while the organic material gives elasticity.');
-Q(T_COMP,2,'Why does bone look opaque on an X-ray?',
-  ['Its inorganic material','Its organic material','Its bone marrow','Its blood vessels'],
-  'The inorganic material provides hardness and strength, which makes bone opaque on an X-ray.');
-Q(T_COMP,2,'Why can a bone be considered an organ?',
-  ['It has several tissue types','It has only one tissue','It has no living cells','It is only cartilage'],
-  'Bones are organs because they are made up of several different types of tissue (fibrous, cartilaginous, osseous, nervous, and vascular).');
-Q(T_COMP,3,'Which tissue is NOT listed among the tissues that make up a bone?',
-  ['Muscular','Osseous','Nervous','Vascular'],
-  'The listed tissues are fibrous, cartilaginous, osseous, nervous, and vascular. Muscular tissue is not on the list.');
-Q(T_COMP,3,'Bone is described as an integral part of which system?',
-  ['The skeletal system','The nervous system','The vascular system','The muscular system'],
-  'Bones function as integral parts of the skeletal system.');
+/* ---- Part 1, section A ---- */
+Q("Body regions",2,"Into which two primary regions is the human body divided?",
+  ["Axial and appendicular","Cephalic and cervical","Compact and cancellous","Upper and lower limbs"],
+  "The text states that the body can be divided into axial and appendicular regions before being subdivided further.");
+Q("Body regions",1,"Which of the following is listed as a subregion of the body in Chapter 1?",
+  ["Cervical","Epiphyseal","Cortical","Osteonal"],
+  "The listed body subregions are cephalic, cervical, trunk, upper limbs, and lower limbs.");
+Q("Body regions",1,"Which of the following is NOT listed as a subregion in Chapter 1?",
+  ["Medullary","Cephalic","Trunk","Lower limbs"],
+  "Cephalic, trunk, and lower limbs are named subregions, whereas medullary refers to the canal inside long bones.");
+Q("Composition",3,"Why can bones be classified as organs?",
+  ["They are composed of several different types of tissue and function as integral parts of the skeletal system","They contain only inorganic crystals","They exist exclusively in the axial skeleton","They lack vascular and nervous elements"],
+  "The text defines bones as organs because multiple tissue types combine within them to perform integral skeletal system functions.");
+Q("Composition",2,"Which set contains ONLY tissue types listed as making up bone?",
+  ["Fibrous, cartilaginous, osseous, nervous, and vascular","Muscular, epithelial, osseous, and nervous","Adipose, fibrous, muscular, and lymphatic","Epithelial, glandular, cartilaginous, and vascular"],
+  "Chapter 1 explicitly names these five tissue types as the components of bone as an organ.");
+Q("Composition",1,"Which tissue type is NOT named in the composition of bone?",
+  ["Muscular","Fibrous","Nervous","Osseous"],
+  "The text lists fibrous, cartilaginous, osseous, nervous, and vascular tissues, omitting muscular tissue.");
+Q("Composition",1,"What fraction of bone is made up of organic (living) material?",
+  ["One-third","One-half","Two-thirds","One-quarter"],
+  "Bone consists of one-third organic (living) material and two-thirds inorganic (nonliving) material.");
+Q("Composition",1,"What fraction of bone is composed of inorganic (nonliving) material?",
+  ["Two-thirds","One-third","One-half","Three-quarters"],
+  "Chapter 1 specifies that two-thirds of bone consists of inorganic (nonliving) material.");
+Q("Composition",1,"What primary mechanical property does organic material give to bone?",
+  ["Elasticity","X-ray opacity","Extreme brittleness","Complete rigidity"],
+  "The organic (living) portion is responsible for giving bone elasticity.");
+Q("Composition",2,"Which properties are provided by the inorganic material in bone?",
+  ["Hardness and strength","Elasticity and nerve conduction","Marrow production and flexibility","Longitudinal growth only"],
+  "Inorganic (nonliving) material gives bone its hardness and strength.");
+Q("Composition",1,"Which bone component makes bone appear opaque on an X-ray?",
+  ["Inorganic material","Organic living cells","Bone marrow","Fibrous periosteum"],
+  "The text states that inorganic material provides hardness and strength, which makes bone opaque on an X-ray.");
+Q("Composition",1,"How does the chapter characterize the organic portion of bone?",
+  ["Living material","Nonliving material","Articular fluid","Purely mineral matter"],
+  "Organic material is explicitly referred to in parentheses as \"(living) material.\"");
+Q("Composition",1,"How does the chapter characterize the inorganic portion of bone?",
+  ["Nonliving material","Living material","Fibrous covering","Cartilaginous plate"],
+  "Inorganic material is explicitly labeled \"(nonliving) material.\"");
+Q("Composition",3,"Which statement correctly matches bone composition with its corresponding property?",
+  ["One-third organic = elasticity; two-thirds inorganic = hardness and strength","One-third inorganic = elasticity; two-thirds organic = hardness","Two-thirds organic = X-ray opacity; one-third inorganic = elasticity","Equal halves of organic and inorganic material produce identical properties"],
+  "One-third organic living material provides elasticity, while two-thirds inorganic nonliving material provides hardness, strength, and X-ray opacity.");
+Q("Composition",3,"If a bone is hypothetically stripped of its inorganic content, which property would be most directly lost?",
+  ["Its hardness, strength, and X-ray opacity","Its organic living fraction","Its identity as part of the appendicular skeleton","Its subregional classification"],
+  "Since inorganic material supplies hardness, strength, and opacity on X-ray, losing it would eliminate those exact properties.");
+Q("Clinical scenarios",2,"What topic is designated as Scenario 1 in Chapter 1?",
+  ["Bone adaptation to stress","Type of fracture fixation","Osteoclast migration","Hyaline cartilage repair"],
+  "Page 1 explicitly identifies Scenario 1 as \"Bone adaptation to stress (Clinical relevance details in the lecture).\"");
+Q("Clinical scenarios",2,"What topic is designated as Scenario 2 in Chapter 1?",
+  ["Type of fracture fixation","Bone adaptation to stress","Epiphyseal plate closure","Vascular canal branching"],
+  "Page 2 explicitly identifies Scenario 2 as \"Type of fracture fixation (Clinical relevance details in the lecture).\"");
+Q("Body regions",2,"Which pair of subregions belongs to the limbs mentioned in the chapter?",
+  ["Upper limbs and lower limbs","Cephalic and cervical","Trunk and cephalic","Cervical and trunk"],
+  "Upper limbs and lower limbs are the limb subregions named under Body regions.");
+Q("Body regions",3,"Which of the following is TRUE regarding the body's axial and appendicular regions?",
+  ["Each region may be further divided into different subregions","Only the axial region can be subdivided","They contain no bones classified as organs","They describe bone layers rather than body regions"],
+  "The text states that each of the axial and appendicular regions may be further divided into different subregions.");
+Q("Composition",3,"Why is vascular tissue listed alongside osseous tissue in describing bone?",
+  ["Bones contain multiple tissue types, qualifying them as organs","It provides inorganic X-ray opacity","It replaces compact bone in the diaphysis","It forms the epiphyseal plate in adults"],
+  "Vascular tissue is one of the five tissues cited to explain why bones can be considered organs.");
 
-/* ---- Body regions ---- */
-Q(T_REG,1,'The body can be divided into which two main regions?',
-  ['Axial and appendicular','Cephalic and cervical','Trunk and limbs only','Upper and lower'],
-  'The body can be divided into axial and appendicular regions, each further divided into subregions.');
-Q(T_REG,2,'Which subregions belong to the axial region?',
-  ['Cephalic, cervical, trunk','Upper limbs only','Lower limbs only','Upper and lower limbs'],
-  'The subregions include the cephalic, cervical, trunk, upper limbs, and lower limbs. The head, neck, and trunk form the axial region.');
+/* ---- Part 1, section B ---- */
+Q("Macroscopic structure",2,"How is compact bone described macroscopically?",
+  ["A hard, dense outer shell","A soft, porous central sponge","A thin cartilaginous cap","A hollow central marrow tube"],
+  "The text defines compact bone as a hard, dense outer shell covering bone.");
+Q("Macroscopic structure",2,"How does the thickness of compact bone vary along a long bone?",
+  ["Thick along the shaft and thin at the ends","Thin along the shaft and thick at the ends","Absent along the shaft and thick at the ends","Uniformly thick across every region"],
+  "Compact bone tends to be thick along the shaft and thin at the ends of long bones.");
+Q("Macroscopic structure",2,"What is noted about compact bone in the flat bones of the skull?",
+  ["It is thick in the plates","It is completely absent","It is replaced by trabeculae on the outside","It lines only the medullary canal"],
+  "Chapter 1 specifically notes that compact bone is thick in the plates of the flat bones of the skull.");
+Q("Macroscopic structure",1,"Compact bone forms the diaphysis of which example bone?",
+  ["Femur","Tarsus","Pelvis","Vertebrae"],
+  "The femur is given as the example of a long bone whose diaphysis is made of compact bone.");
+Q("Macroscopic structure",2,"Which bones are cited as examples of short bones with an external shell of compact bone?",
+  ["Tarsus and carpus","Pelvis and skull","Femur and vertebrae","Femur and pelvis"],
+  "The text names the tarsus and carpus as examples of short bones.");
+Q("Macroscopic structure",1,"Which bone is given as an example of a flat bone under macroscopic structure?",
+  ["Pelvis","Femur","Carpus","Vertebrae"],
+  "The pelvis is given as the example of a flat bone having an external shell of compact bone.");
+Q("Macroscopic structure",1,"Which bone is listed as an example of an irregular bone?",
+  ["Vertebrae","Tarsus","Pelvis","Femur"],
+  "The text lists vertebrae as the example of irregular bones.");
+Q("Macroscopic structure",1,"What canals are located in compact bone around the medullary canal?",
+  ["Osteonal canals","Epiphyseal canals","Hyaline canals","Trabecular canals"],
+  "Compact bone contains osteonal canals around the medullary canal that host blood vessels and nerves.");
+Q("Macroscopic structure",1,"What do osteonal canals host?",
+  ["Blood vessels and nerves","Hyaline cartilage and marrow only","Tendons and ligaments","Osteoclast sheets only"],
+  "Osteonal canals inside compact bone are described as hosting blood vessels and nerves.");
+Q("Macroscopic structure",2,"Where is the medullary canal found, and what fills it?",
+  ["In long bones; filled with bone marrow, blood vessels, and nerves","In short bones; filled with hyaline cartilage","In flat skull plates; filled with tendons","Inside osteocytes; filled with inorganic crystals"],
+  "Page 2 states that the medullary canal is found in long bones and is filled with bone marrow, blood vessels, and nerves.");
+Q("Macroscopic structure",2,"What is cancellous bone?",
+  ["The porous and spongy inside portion of bone","The hard, dense outer shell of bone","The thin fibrous membrane covering the shaft","The osseous epiphysis membrane"],
+  "Cancellous bone is defined as the porous and spongy inside portion made of trabeculae.");
+Q("Macroscopic structure",1,"What does the Latin word \"trabeculae\" mean?",
+  ["\"Little beams\"","\"Hard shells\"","\"Hollow shafts\"","\"Long canals\""],
+  "Chapter 1 states that trabeculae means \"little beams\" in Latin.");
+Q("Macroscopic structure",3,"Why are trabeculae arranged in a specific pattern?",
+  ["To resist local stresses and strains","To block blood vessels from entering bone","To eliminate marrow spaces","To increase bone weight"],
+  "Trabeculae are arranged in a pattern that resists local stresses and strains.");
+Q("Macroscopic structure",2,"How do trabeculae affect the overall weight of bone?",
+  ["They make the bone lighter","They make the bone much heavier than solid compact bone","They have no effect on bone weight","They turn bone completely solid"],
+  "Trabeculae are filled with marrow and make the bone lighter.");
+Q("Macroscopic structure",2,"Which part of bones is largely composed of cancellous bone?",
+  ["Most of the articular ends of bones","The outer fibrous covering","The hard shell of the diaphysis","The inner lining of osteonal canals"],
+  "Cancellous bone makes up most of the articular ends of bones.");
+Q("Macroscopic structure",2,"In long bones, where is cancellous (trabecular) bone located?",
+  ["In the epiphysis","In the outer periosteal layer","In the osteonal canals","Covering articular hyaline cartilage"],
+  "Page 2 specifies that cancellous bone is found in the epiphysis of long bones.");
+Q("Macroscopic structure",2,"Where is cancellous bone located in flat, short, and irregular bones?",
+  ["In the central core","In the outer shell","Only inside nutrient arteries","Along the epiphyseal plate"],
+  "In flat, short, and irregular bones, cancellous bone forms the central core.");
+Q("Macroscopic structure",1,"What fills the spaces between trabeculae?",
+  ["Bone marrow","Hyaline cartilage","Ligaments","Osteonal rings"],
+  "The spaces between trabeculae are filled with bone marrow.");
+Q("Macroscopic structure",2,"Which three factors cause the spaces between trabeculae to vary?",
+  ["Anatomical site, age, and disease state","Tendon size, blood type, and body height","Only gender, diet, and muscle mass","X-ray voltage, angle, and timing"],
+  "The text explicitly states that trabecular spacing varies based on anatomical site, age, and disease state.");
+Q("Pores",2,"Which of the following is listed as a biological importance of pores in bone?",
+  ["Facilitating cell communication and hosting soft tissues","Blocking soft tissue entry","Eliminating blood supply from trabeculae","Replacing osteoid synthesis"],
+  "Pores facilitate cell communication and host soft tissues such as blood vessels, bone marrow, and nerves.");
+Q("Pores",2,"Which soft tissues are specifically hosted inside bone pores?",
+  ["Blood vessels, bone marrow, and nerves","Tendons, ligaments, and skin","Skeletal muscle and hyaline cartilage","Endosteum and periosteum only"],
+  "Page 2 lists blood vessels, bone marrow, and nerves as the soft tissues hosted by pores.");
+Q("Pores",3,"Why are bone pores clinically important in orthopaedics?",
+  ["They affect biomechanical properties and are crucial in designing orthopaedic implants and treatments","They prevent bone remodeling","They make compact bone completely porous everywhere","They replace fracture fixation completely"],
+  "Pores affect biomechanical properties and are described as crucial in designing orthopaedic implants and treatments.");
 
-/* ---- Macroscopic structure ---- */
-Q(T_MAC,1,'What forms the hard, dense outer shell of a bone?',
-  ['Compact bone','Cancellous bone','Bone marrow','Hyaline cartilage'],
-  'Compact bone makes up a hard, dense outer shell. It always completely covers bone.');
-Q(T_MAC,2,'Where is compact bone thickest along a long bone?',
-  ['Along the shaft','At the ends','Inside the epiphysis','Around marrow pores'],
-  'Compact bone is thick along the shaft and thin at the ends of long bones.');
-Q(T_MAC,2,'Compact bone is also thick in the plates of which bones?',
-  ['Flat bones of the skull','Ends of long bones','Core of short bones','Articular surfaces'],
-  'Compact bone is also thick in the plates of the flat bones of the skull.');
-Q(T_MAC,2,'Compact bone constitutes which part of a long bone such as the femur?',
-  ['Diaphysis','Epiphysis','Metaphysis','Epiphyseal plate'],
-  'Compact bone constitutes the diaphysis of long bones (for example, the femur).');
-Q(T_MAC,2,'Compact bone forms the external shell of which bones?',
-  ['Short, flat, irregular','Long bones only','Skull bones only','Articular ends only'],
-  'It forms the external shell of short bones (tarsus, carpus), flat bones (pelvis), and irregular bones (vertebrae).');
-Q(T_MAC,2,'Osteonal canals around the medullary canal host:',
-  ['Vessels and nerves','Bone marrow only','Hyaline cartilage','Osteoclasts only'],
-  'Compact bone contains osteonal canals around the medullary canal, hosting blood vessels and nerves.');
-Q(T_MAC,1,'The medullary canal of a long bone is filled with:',
-  ['Marrow, vessels, nerves','Compact bone','Hyaline cartilage','Trabeculae only'],
-  'The medullary canal is found in long bones and is filled with bone marrow, blood vessels, and nerves.');
-Q(T_MAC,1,'What is the porous, spongy inside portion of bone called?',
-  ['Cancellous bone','Compact bone','Periosteum','Endosteum'],
-  'Cancellous bone is the porous and spongy inside portion, made of trabeculae.');
-Q(T_MAC,1,'What does "trabeculae" mean in Latin?',
-  ['Little beams','Hollow tubes','Thin sheets','Small rings'],
-  'Trabeculae means "little beams" in Latin.');
-Q(T_MAC,2,'How are the trabeculae arranged?',
-  ['To resist local stress','Randomly, no pattern','In concentric rings','As one solid block'],
-  'Trabeculae are arranged in a pattern that resists local stresses and strains.');
-Q(T_MAC,2,'The spaces of cancellous bone are filled with what, making the bone lighter?',
-  ['Marrow','Compact bone','Hyaline cartilage','Periosteum'],
-  'The trabeculae tend to be filled with marrow, which makes the bone lighter.');
-Q(T_MAC,2,'Cancellous bone makes up most of which part of bones?',
-  ['Articular ends','Diaphysis shaft','Outer shell','Periosteum'],
-  'Cancellous bone makes up most of the articular ends of bones.');
-Q(T_MAC,2,'In a long bone, where is cancellous bone found?',
-  ['Epiphysis','Shaft wall','Periosteum','Articular cartilage'],
-  'Cancellous bone is in the epiphysis of long bones and the central core of flat, short, and irregular bones.');
-Q(T_MAC,3,'The space between trabeculae varies with:',
-  ['Site, age and disease','Bone length only','Body weight only','Gender only'],
-  'The space between trabeculae is filled with bone marrow and varies based on anatomical site, age, and disease state.');
+/* ---- Part 1, section C ---- */
+Q("Microscopic structure",2,"What are alternative names given for trabecular bone?",
+  ["Spongy or cancellous bone","Cortical bone or cortex","Compact or periosteal bone","Diaphyseal or medullary bone"],
+  "The heading on page 2 lists trabecular bone as \"(Spongy or Cancellous Bone).\"");
+Q("Microscopic structure",2,"How are lamellae mainly arranged in trabecular bone?",
+  ["Mainly parallel to each other","In circular osteons surrounding central canals","Randomly without orientation","Strictly transverse to the epiphysis"],
+  "In trabecular bone, lamellae are mainly arranged parallel to each other.");
+Q("Microscopic structure",2,"What overall structure does trabecular bone form microscopically?",
+  ["An organized matrix of interconnected trabeculae","Cylindrical Haversian tubes","A single dense fibrous sheet","Hollow nutrient arteries"],
+  "Trabecular bone forms an organized matrix of interconnected trabeculae.");
+Q("Microscopic structure",2,"What are alternative names given for cortical bone?",
+  ["Compact bone or cortex","Spongy or trabecular bone","Cancellous or marrow bone","Epiphyseal or articular bone"],
+  "Page 3 labels cortical bone as \"(Compact Bone or Cortex).\"");
+Q("Microscopic structure",1,"What cylindrical substructures are formed by lamellae in cortical bone?",
+  ["Osteons","Trabeculae","Lacunae","Metaphyses"],
+  "In cortical bone, lamellae form cylindrical substructures called osteons.");
+Q("Microscopic structure",2,"How are osteons described in the text?",
+  ["Circular rings of lamellae surrounding vascular channels","Parallel beams filled with bone marrow","Hollow membranes lining the shaft","Cartilaginous plates enabling growth"],
+  "Page 3 defines osteons as circular rings of lamellae surrounding vascular channels.");
+Q("Microscopic structure",2,"What type of vascular channels are Haversian canals?",
+  ["Longitudinal vascular channels","Transverse vascular channels","Cartilaginous channels","Fibrous ligament tunnels"],
+  "Haversian canals are explicitly defined as longitudinal vascular channels.");
+Q("Microscopic structure",2,"What type of vascular channels are Volkmann canals?",
+  ["Transverse vascular channels","Longitudinal vascular channels","Articular grooves","Marrow-filled cavities"],
+  "Volkmann canals are explicitly defined as transverse vascular channels.");
+Q("Microscopic structure",2,"Which pair correctly contrasts lamellae arrangement in trabecular vs. cortical bone?",
+  ["Trabecular = parallel; cortical = cylindrical osteons","Trabecular = cylindrical osteons; cortical = parallel","Both form circular rings around Volkmann canals only","Neither bone type contains lamellae"],
+  "Trabecular lamellae are mainly parallel, whereas cortical lamellae form cylindrical osteons.");
+Q("Microscopic structure",2,"Which pair correctly matches vascular canal orientation?",
+  ["Haversian = longitudinal; Volkmann = transverse","Haversian = transverse; Volkmann = longitudinal","Both Haversian and Volkmann = purely longitudinal","Both Haversian and Volkmann = purely transverse"],
+  "Haversian canals run longitudinally, while Volkmann canals run transversely.");
+Q("Microscopic structure",2,"Which bone type is directly described as forming \"circular rings of lamellae\"?",
+  ["Cortical (compact) bone via osteons","Cancellous bone","Hyaline cartilage","Endosteum"],
+  "Circular rings of lamellae surrounding vascular channels define osteons in cortical bone.");
+Q("Microscopic structure",2,"If a bone channel carries blood vessels transversely across cortical bone, it is a:",
+  ["Volkmann canal","Haversian canal","Medullary canal","Epiphyseal plate"],
+  "Transverse vascular channels in cortical bone are termed Volkmann canals.");
+Q("Microscopic structure",1,"If a bone channel carries blood vessels longitudinally inside an osteon, it is a:",
+  ["Haversian canal","Volkmann canal","Lacuna","Metaphysis"],
+  "Longitudinal vascular channels in cortical bone are termed Haversian canals.");
 
-/* ---- Pores ---- */
-Q(T_POR,2,'Which is an importance of bone pores?',
-  ['Cell communication','Opacity on X-ray','Making Type I collagen','Covering joints'],
-  'Pores facilitate cell communication and host soft tissues (blood vessels, bone marrow, nerves).');
-Q(T_POR,3,'Bone pores are crucial in designing:',
-  ['Orthopaedic implants','Hyaline cartilage','Body regions','Periosteal membranes'],
-  'Pores affect biomechanical properties and are crucial in designing orthopaedic implants and treatments.');
-Q(T_POR,2,'Which soft tissues do bone pores host?',
-  ['Vessels, marrow, nerves','Tendons, ligaments','Hyaline cartilage','Fibrous periosteum'],
-  'Pores host soft tissues such as blood vessels, bone marrow, and nerves.');
-Q(T_POR,3,'According to the notes, how do pores influence bone?',
-  ['Affect biomechanics','Stop bone growth','Remove all marrow','Make bone opaque'],
-  'Pores affect the biomechanical properties of bone.');
-Q(T_POR,3,'"Scenario 2" in the notes deals with:',
-  ['Type of fracture fixation','Adaptation to stress','Body regions','Bone cells'],
-  'Scenario 2 is the type of fracture fixation. Scenario 1 is bone adaptation to stress (clinical details are in the lecture).');
-Q(T_POR,3,'"Scenario 1" in the notes deals with:',
-  ['Adaptation to stress','Type of fracture fixation','Types of bone cells','Epiphyseal growth'],
-  'Scenario 1 is bone adaptation to stress. Scenario 2 is the type of fracture fixation.');
+/* ---- Part 1, section D ---- */
+Q("Bone cells",1,"From which stem cells are osteoblasts derived?",
+  ["Mesenchymal stem cells","Hematopoietic stem cells","Neural crest cells only","Epithelial stem cells"],
+  "Page 5 states that osteoblasts are derived from mesenchymal stem cells.");
+Q("Bone cells",2,"Where are osteoblasts typically found?",
+  ["On new bone surfaces","Inside lacunae only","Inside Volkmann canals only","Covering articular hyaline cartilage"],
+  "Osteoblasts are found on new bone surfaces.");
+Q("Bone cells",1,"What do osteoblasts synthesize and secrete?",
+  ["Bone matrix (osteoid)","Synovial fluid","Hyaline cartilage only","Nerve myelin"],
+  "Osteoblasts synthesize and secrete the bone matrix, called osteoid.");
+Q("Bone cells",1,"What is osteoid mainly composed of?",
+  ["Type I collagen","Type IV collagen","Elastic fibers","Keratin"],
+  "The text specifies that osteoid is mainly composed of Type I collagen.");
+Q("Bone cells",2,"Which mineral-related process do osteoblasts control?",
+  ["Calcium and mineral deposition","Bone breakdown and resorption","Red blood cell transport","Articular cartilage lubrication"],
+  "Osteoblasts control calcium and mineral deposition.");
+Q("Bone cells",2,"What happens to some osteoblasts when they become trapped in the matrix?",
+  ["They become osteocytes","They become osteoclasts","They become bone lining cells exclusively","They turn into hyaline cartilage"],
+  "Some osteoblasts become osteocytes when they are trapped in the matrix.");
+Q("Bone cells",2,"How are osteocytes defined in Chapter 1?",
+  ["Mature bone cells derived from osteoblasts, located within the lacunae","Stem cells that secrete Type I collagen on new surfaces","Specialized cells that break down old bone","Fibrous cells inside the periosteum"],
+  "Page 6 defines osteocytes as mature bone cells derived from osteoblasts located within the lacunae.");
+Q("Bone cells",1,"Where are osteocytes located?",
+  ["Within the lacunae","Inside the medullary canal","On the outer surface of tendons","Inside the epiphyseal plate only"],
+  "Osteocytes are located within the lacunae.");
+Q("Bone cells",1,"Which cells specialize in breaking down and absorbing old bone tissue?",
+  ["Osteoclasts","Osteoblasts","Osteocytes","Bone lining cells"],
+  "Osteoclasts are specialized cells that break down and absorb old bone tissue.");
+Q("Bone cells",2,"What is the function and location of bone lining cells?",
+  ["Found on bone surfaces; involved in bone maintenance","Located in lacunae; resorb old bone","Found in medullary canals; secrete osteoid","Found in cartilage; produce longitudinal growth"],
+  "Page 6 states that bone lining cells are found on bone surfaces and are involved in bone maintenance.");
+Q("Bone cells",1,"Which bone cell is directly responsible for forming new bone matrix (osteoid)?",
+  ["Osteoblast","Osteoclast","Osteocyte","Bone lining cell"],
+  "Osteoblasts synthesize and secrete osteoid.");
+Q("Bone cells",1,"Which bone cell is primarily responsible for bone resorption?",
+  ["Osteoclast","Osteoblast","Osteocyte","Mesenchymal stem cell"],
+  "Osteoclasts break down and absorb old bone tissue, mediating bone resorption.");
+Q("Bone cells",2,"Which cell type is directly derived from another named bone cell in the text?",
+  ["Osteocyte from osteoblast","Osteoclast from osteoblast","Osteoblast from osteoclast","Bone lining cell from osteocyte"],
+  "Both pages 5 and 6 state that osteocytes are derived from osteoblasts trapped in the matrix.");
+Q("Bone cells",1,"Which of the following is NOT one of the four bone cell types listed on pages 5–6?",
+  ["Chondroblasts","Osteoblasts","Osteocytes","Osteoclasts"],
+  "The text lists osteoblasts, osteocytes, osteoclasts, and bone lining cells—not chondroblasts.");
+Q("Bone cells",1,"Which cell is matched with the endosteum on page 6?",
+  ["Osteoclasts","Osteoblasts","Osteocytes","Bone lining cells"],
+  "The endosteum contains osteoclasts, which are mainly responsible for bone resorption.");
 
-/* ---- Microscopic structure ---- */
-Q(T_MIC,2,'In trabecular bone, lamellae are mainly arranged:',
-  ['Parallel to each other','As cylindrical osteons','In concentric rings','Perpendicular only'],
-  'In trabecular (spongy or cancellous) bone, lamellae are mainly arranged parallel to each other, forming an organized matrix of interconnected trabeculae.');
-Q(T_MIC,2,'Cortical bone lamellae form cylindrical substructures called:',
-  ['Osteons','Trabeculae','Lacunae','Canaliculi'],
-  'In cortical (compact) bone, lamellae form cylindrical substructures called osteons.');
-Q(T_MIC,2,'Osteons are circular rings of lamellae around:',
-  ['Vascular channels','Marrow cavities','Hyaline cartilage','Tendon fibres'],
-  'Osteons are circular rings of lamellae that surround vascular channels.');
-Q(T_MIC,1,'The longitudinal vascular channels of an osteon are the:',
-  ['Haversian canals','Volkmann canals','Canaliculi','Trabeculae'],
-  'Haversian canals are the longitudinal vascular channels. Volkmann canals are transverse.');
-Q(T_MIC,1,'The transverse vascular channels are the:',
-  ['Volkmann canals','Haversian canals','Canaliculi','Lacunae'],
-  'Volkmann canals are the transverse vascular channels. Haversian canals are longitudinal.');
-Q(T_MIC,2,'Osteocytes are located inside small spaces called:',
-  ['Lacunae','Canaliculi','Osteons','Trabeculae'],
-  'Osteocytes are located within the lacunae (Figure 2-1C).');
-Q(T_MIC,2,'Which channels connect lacunae so osteocytes can communicate?',
-  ['Canaliculi','Haversian canals','Volkmann canals','Medullary canals'],
-  'Osteocytes in lacunae communicate with one another via the canaliculi that connect the lacunae to one another (Figure 2-1C).');
-Q(T_MIC,3,'Which two types of bone tissue are shown in Figure 1-1?',
-  ['Compact and spongy','Fibrous and osseous','Cortical and hyaline','Axial and appendicular'],
-  'Figure 1-1: the two types of bone tissue are compact and spongy.');
-Q(T_MIC,3,'In the cranial bone cross-section (Figure 1-1), where is spongy bone?',
-  ['Between compact layers','On both outer surfaces','Only inside osteons','Only at bone ends'],
-  'The cross-section shows spongy bone tissue in the middle and compact bone tissue on both sides of the spongy bone.');
-Q(T_MIC,3,'Figure 1-1D is an enlargement that shows the:',
-  ['Trabeculae of spongy bone','Osteons of compact bone','Periosteal fibres','Epiphyseal plate'],
-  'Figure 1-1: C shows the osteons of compact bone, and D shows the trabeculae of spongy bone.');
+/* ---- Part 1, section E ---- */
+Q("Structure of bone",2,"Where is the epiphysis located relative to the diaphysis?",
+  ["At each end of the diaphysis","Inside the hollow medullary canal","Wrapping the outer shaft surface","Running transversely between osteons"],
+  "The epiphysis is the area at each end of the diaphysis.");
+Q("Structure of bone",2,"How does the width of the epiphysis compare with the shaft?",
+  ["It tends to be wider than the shaft","It tends to be narrower than the shaft","It is always identical to the shaft","It lacks width in adult bone"],
+  "The text states that the epiphysis tends to be wider than the shaft.");
+Q("Structure of bone",1,"In adult bone, what material makes up the epiphysis?",
+  ["Osseous tissue","Hyaline cartilage","Fibrous membrane","Uncalcified osteoid"],
+  "In adult bone, the epiphysis is osseous.");
+Q("Structure of bone",1,"In growing bone, what is the cartilaginous epiphysis called?",
+  ["Epiphyseal plate","Periosteum","Endosteum","Medullary canal"],
+  "In growing bone, the epiphysis consists of cartilaginous material and is called the epiphyseal plate.");
+Q("Structure of bone",1,"What type of growth occurs at the epiphyseal plate?",
+  ["Longitudinal growth","Growth in diameter","Resorption of the shaft","Trabecular spacing loss"],
+  "Longitudinal growth occurs at the epiphyseal plate through the manufacturing of new bone.");
+Q("Structure of bone",2,"How does longitudinal growth take place at the epiphyseal plate?",
+  ["Through the manufacturing of new bone","Through bone resorption by osteoclasts only","Through thickening of the periosteum","Through hollowing of the medullary canal"],
+  "Longitudinal growth occurs at the epiphyseal plate via the manufacturing of new bone.");
+Q("Structure of bone",2,"What is the diaphysis?",
+  ["The main shaft of bone","The flared region supporting the epiphysis","The fibrous covering of bone","The cartilaginous end of growing bone"],
+  "The diaphysis is defined as the main shaft of bone.");
+Q("Structure of bone",1,"What type of bone makes up most of the diaphysis?",
+  ["Compact bone","Cancellous bone","Hyaline cartilage","Fibrous membrane"],
+  "The diaphysis is made up mostly of compact bone, which gives it great strength.");
+Q("Structure of bone",3,"Why is compact bone advantageous in the diaphysis?",
+  ["It gives great strength","It produces longitudinal growth","It prevents any vessels from passing","It makes the shaft flexible like cartilage"],
+  "The text specifies that being made mostly of compact bone gives the diaphysis great strength.");
+Q("Structure of bone",1,"What is the hollow center of the diaphysis called?",
+  ["Medullary canal","Epiphyseal plate","Metaphysis","Periosteum"],
+  "The hollow center of the diaphysis is the medullary canal.");
+Q("Structure of bone",2,"Which effect does the hollow nature of the medullary canal have on bone?",
+  ["It decreases the weight of the bone","It increases weight","It eliminates marrow space","It eliminates blood supply"],
+  "Being hollow is explicitly noted as a feature that decreases the weight of the bone.");
+Q("Structure of bone",2,"Which blood vessels pass through the medullary canal according to page 6?",
+  ["Nutrient arteries","Volkmann veins only","Epiphyseal lymphatics only","Periosteal capillaries only"],
+  "The medullary canal contains marrow and provides passage for nutrient arteries.");
+Q("Structure of bone",1,"What membrane lines the medullary canal?",
+  ["Endosteum","Periosteum","Hyaline cartilage","Perichondrium"],
+  "The endosteum is defined as the membrane that lines the medullary canal.");
+Q("Structure of bone",2,"Which cells are found inside the endosteum, and what is their main role?",
+  ["Osteoclasts; bone resorption","Osteoblasts; osteoid formation","Osteocytes; nerve conduction","Bone lining cells; cartilage growth"],
+  "The endosteum contains osteoclasts, which are mainly responsible for bone resorption.");
+Q("Structure of bone",1,"What is the flared part at each end of the diaphysis in long bones called?",
+  ["Metaphysis","Epiphysis","Endosteum","Osteon"],
+  "In long bones, the flared part at each end of the diaphysis is called the metaphysis.");
+Q("Structure of bone",1,"What type of bone makes up most of the metaphysis?",
+  ["Cancellous bone","Compact bone","Osseous periosteum","Fibrous tissue"],
+  "The metaphysis is made up mostly of cancellous bone.");
+Q("Structure of bone",2,"What is the function of the metaphysis?",
+  ["To support the epiphysis","To line the medullary canal","To attach tendons to articular cartilage","To secrete osteoid on the outer shaft"],
+  "Page 6 states that the metaphysis functions to support the epiphysis.");
+Q("Structure of bone",2,"What is the periosteum?",
+  ["A thin fibrous membrane covering the bone outside articular surfaces","A thick osseous layer lining the medullary canal","The spongy core of short bones","The cartilaginous growth plate"],
+  "Periosteum is defined as the thin fibrous membrane covering all of the bone except the articular surfaces.");
+Q("Structure of bone",3,"Which part of the bone is NOT covered by periosteum?",
+  ["The articular surfaces covered with hyaline cartilage","The diaphysis","The metaphysis","Areas where tendons attach"],
+  "Periosteum covers all of the bone except the articular surfaces that are covered with hyaline cartilage.");
+Q("Structure of bone",1,"Which type of cartilage covers the articular surfaces?",
+  ["Hyaline cartilage","Elastic cartilage","Fibrocartilage","Calcified cartilage"],
+  "The text specifically states that articular surfaces are covered with hyaline cartilage.");
+Q("Structure of bone",2,"What important structures are contained within the periosteum?",
+  ["Nerves and blood vessels","Trabeculae and marrow","Epiphyseal plates and lacunae","Osteoclasts only"],
+  "The periosteum contains nerves and blood vessels.");
+Q("Structure of bone",2,"Which type of bone growth is promoted by the periosteum in immature bone?",
+  ["Growth in diameter","Longitudinal growth","Growth of hyaline cartilage caps","Medullary narrowing only"],
+  "Periosteal nerves and blood vessels are important in promoting growth in diameter of immature bone.");
+Q("Structure of bone",3,"Which of the following is NOT listed as a function of the periosteum?",
+  ["Promoting longitudinal growth at the articular surface","Providing nourishment","Repairing the bone","Serving as an attachment point for tendons and ligaments"],
+  "Longitudinal growth occurs at the epiphyseal plate, whereas periosteum nourishes, repairs, grows diameter, and attaches tendons and ligaments.");
+Q("Structure of bone",2,"To which structures does the periosteum serve as an attachment point?",
+  ["Tendons and ligaments","Osteons and trabeculae","Haversian and Volkmann canals","Marrow and nutrient arteries"],
+  "Page 6 states that the periosteum serves as an attachment point for tendons and ligaments.");
+Q("Structure of bone",3,"Which contrast between the periosteum and endosteum is correct?",
+  ["Periosteum covers the outside (except articular surfaces); endosteum lines the medullary canal","Periosteum lines the medullary canal; endosteum covers articular cartilage","Both contain only hyaline cartilage","Neither plays any role in bone biology"],
+  "The periosteum is the outer fibrous covering (excluding articular surfaces), while the endosteum lines the internal medullary canal.");
+Q("Structure of bone",3,"Which contrast between bone growth sites is accurate?",
+  ["Epiphyseal plate = longitudinal growth; periosteum = growth in diameter of immature bone","Epiphyseal plate = growth in diameter; periosteum = longitudinal growth","Metaphysis = longitudinal growth; diaphysis = cartilaginous plate","Endosteum = diameter growth; cancellous core = tendon attachment"],
+  "Longitudinal growth takes place at the epiphyseal plate, while growth in diameter of immature bone is promoted by the periosteum.");
+Q("Structure of bone",2,"A fracture-healing process requiring nourishment and bone repair directly relies on which outer membrane?",
+  ["Periosteum","Endosteum only","Epiphyseal plate","Trabecular marrow"],
+  "The periosteum contains nerves and blood vessels important in providing nourishment and repairing the bone.");
+Q("Structure of bone",3,"Which statement correctly matches a long-bone region with its dominant bone tissue?",
+  ["Diaphysis = mostly compact bone; metaphysis = mostly cancellous bone","Diaphysis = mostly cancellous bone; metaphysis = mostly hyaline cartilage","Adult epiphysis = mostly cartilaginous; diaphysis = mostly spongy","Medullary canal = dense outer shell"],
+  "The diaphysis is mainly compact bone for strength, whereas the flared metaphysis is mainly cancellous bone supporting the epiphysis.");
+Q("Structure of bone",3,"In an adult bone compared with a growing bone, what happens to the epiphysis?",
+  ["It is osseous in adults and cartilaginous (epiphyseal plate) in growing bone","It is cartilaginous in adults and osseous in growing bone","It disappears completely in adults","It becomes covered by periosteum over the articular surface"],
+  "Page 6 contrasts the osseous epiphysis in adult bone with the cartilaginous epiphyseal plate in growing bone.");
+Q("Structure of bone",3,"Which statement accurately integrates ALL key properties described for compact and cancellous bone in Chapter 1?",
+  ["Compact bone forms the dense outer shell (thick along long-bone shafts) with osteons; cancellous bone forms the porous trabecular interior (epiphysis and central core) filled with marrow","Compact bone is porous with marrow spaces; cancellous bone forms the dense outer shell of the diaphysis","Both bone types lack vascular channels and cells","Trabeculae occur only in the diaphysis while osteons occur only in the epiphysis"],
+  "Compact bone is the hard outer shell forming cylindrical osteons, while cancellous bone is the spongy trabecular core filled with marrow.");
 
-/* ---- Bone cells ---- */
-Q(T_CEL,1,'Which cells synthesize and secrete the bone matrix (osteoid)?',
-  ['Osteoblasts','Osteoclasts','Osteocytes','Lining cells'],
-  'Osteoblasts synthesize and secrete the bone matrix (osteoid).');
-Q(T_CEL,2,'Osteoid is mainly composed of:',
-  ['Type I collagen','Type II collagen','Calcium only','Marrow fat'],
-  'The bone matrix (osteoid) is mainly composed of Type I collagen.');
-Q(T_CEL,1,'Osteoblasts are derived from:',
-  ['Mesenchymal stem cells','Osteoclasts','Osteocytes','Lining cells'],
-  'Osteoblasts are derived from mesenchymal stem cells.');
-Q(T_CEL,2,'Osteoblasts are found on:',
-  ['New bone surfaces','Old bone being resorbed','Inside the lacunae','Articular cartilage'],
-  'Osteoblasts are found on new bone surfaces.');
-Q(T_CEL,2,'Osteoblasts control the deposition of:',
-  ['Calcium and minerals','Marrow fat','Hyaline cartilage','Nerve fibres'],
-  'Osteoblasts control calcium and mineral deposition.');
-Q(T_CEL,2,'Some osteoblasts become osteocytes when they are:',
-  ['Trapped in the matrix','Moved to the endosteum','Covered by periosteum','Resorbed by osteoclasts'],
-  'Some osteoblasts become osteocytes when trapped in the matrix.');
-Q(T_CEL,1,'Which cells break down and absorb old bone tissue?',
-  ['Osteoclasts','Osteoblasts','Osteocytes','Lining cells'],
-  'Osteoclasts are specialized cells that break down and absorb old bone tissue.');
-Q(T_CEL,1,'Mature bone cells located within lacunae are:',
-  ['Osteocytes','Osteoblasts','Osteoclasts','Lining cells'],
-  'Osteocytes are mature bone cells derived from osteoblasts and located within the lacunae.');
-Q(T_CEL,2,'Osteocytes are derived from:',
-  ['Osteoblasts','Osteoclasts','Lining cells','Marrow fat'],
-  'Osteocytes are mature bone cells derived from osteoblasts.');
-Q(T_CEL,2,'Which cells sit on bone surfaces and help maintain bone?',
-  ['Bone lining cells','Osteoclasts','Osteocytes','Osteoblasts'],
-  'Bone lining cells are found on bone surfaces and are involved in bone maintenance.');
-
-/* ---- Structure of bone ---- */
-Q(T_STR,1,'What is the main shaft of a long bone called?',
-  ['Diaphysis','Epiphysis','Metaphysis','Endosteum'],
-  'The diaphysis is the main shaft of bone. It is made up mostly of compact bone, which gives it great strength.');
-Q(T_STR,1,'What is the wider area at each end of the diaphysis called?',
-  ['Epiphysis','Metaphysis','Periosteum','Medullary canal'],
-  'The epiphysis is the area at each end of the diaphysis, and it tends to be wider than the shaft.');
-Q(T_STR,2,'In growing bone, the cartilaginous epiphysis is called the:',
-  ['Epiphyseal plate','Periosteum','Endosteum','Metaphysis'],
-  'In growing bone the epiphysis is cartilaginous material and is called the epiphyseal plate.');
-Q(T_STR,2,'Where does longitudinal growth of bone occur?',
-  ['Epiphyseal plate','Periosteum','Endosteum','Shaft wall'],
-  'Longitudinal growth occurs at the epiphyseal plate through the manufacturing of new bone.');
-Q(T_STR,2,'In adult bone, the epiphysis is:',
-  ['Osseous','Cartilaginous','Fibrous','Hollow'],
-  'In adult bone the epiphysis is osseous, but in growing bone it is cartilaginous.');
-Q(T_STR,2,'What does the hollow medullary canal do for the diaphysis?',
-  ['Decreases its weight','Increases hardness','Produces osteoid','Covers the joint'],
-  'The centre of the diaphysis, the medullary canal, is hollow, which, among other features, decreases the weight of the bone.');
-Q(T_STR,2,'The medullary canal provides passage for:',
-  ['Nutrient arteries','Tendons','Articular cartilage','Epiphyseal plates'],
-  'The medullary canal contains marrow and provides passage for nutrient arteries.');
-Q(T_STR,1,'Which membrane lines the medullary canal?',
-  ['Endosteum','Periosteum','Hyaline cartilage','Epiphyseal plate'],
-  'The endosteum is a membrane that lines the medullary canal.');
-Q(T_STR,2,'The endosteum contains which cells, mainly responsible for bone resorption?',
-  ['Osteoclasts','Osteoblasts','Osteocytes','Lining cells'],
-  'The endosteum contains osteoclasts, which are mainly responsible for bone resorption.');
-Q(T_STR,2,'What is the flared part at each end of the diaphysis called?',
-  ['Metaphysis','Epiphysis','Endosteum','Periosteum'],
-  'In long bones, the flared part at each end of the diaphysis is called the metaphysis.');
-Q(T_STR,2,'The metaphysis is made up mostly of:',
-  ['Cancellous bone','Compact bone','Hyaline cartilage','Fibrous membrane'],
-  'The metaphysis is made up mostly of cancellous bone and functions to support the epiphysis.');
-Q(T_STR,1,'Which thin fibrous membrane covers the outside of bone?',
-  ['Periosteum','Endosteum','Hyaline cartilage','Epiphyseal plate'],
-  'The periosteum is the thin fibrous membrane covering all of the bone except the articular surfaces.');
-Q(T_STR,2,'Articular surfaces of bone are covered with:',
-  ['Hyaline cartilage','Periosteum','Endosteum','Compact bone'],
-  'The articular surfaces are covered with hyaline cartilage instead of periosteum.');
-Q(T_STR,2,'The periosteum serves as an attachment point for:',
-  ['Tendons and ligaments','Hyaline cartilage','Marrow','Osteoclasts'],
-  'The periosteum also serves as an attachment point for tendons and ligaments.');
-Q(T_STR,2,'Growth in diameter of immature bone is promoted by the:',
-  ['Periosteum','Epiphyseal plate','Endosteum','Medullary canal'],
-  'The periosteum provides nourishment, promotes growth in diameter of immature bone, and repairs the bone.');
-Q(T_STR,3,'Which is NOT a function of the periosteum?',
-  ['Lining the medullary canal','Nourishing the bone','Growth in diameter','Repairing the bone'],
-  'The periosteum nourishes bone, promotes growth in diameter of immature bone, repairs bone, and anchors tendons and ligaments. The endosteum lines the medullary canal.');
-Q(T_STR,3,'The periosteum contains which structures that nourish bone?',
-  ['Nerves and blood vessels','Osteoclasts only','Hyaline cartilage','Trabeculae'],
-  'The periosteum contains nerves and blood vessels that are important in providing nourishment.');
+/* ---- Part 2: true or false ---- */
+TF("Body regions",1,"The body is primarily divided into cranial and caudal regions.",false,
+  "The body is divided into axial and appendicular regions, which are then subdivided into subregions like cephalic, cervical, trunk, upper limbs, and lower limbs.");
+TF("Composition",2,"Bones can be considered organs because they are made of several different types of tissue and function as integral parts of the skeletal system.",true,
+  "The text explicitly states this definition, naming fibrous, cartilaginous, osseous, nervous, and vascular tissues.");
+TF("Composition",1,"Bone is made up of two-thirds organic (living) material and one-third inorganic (nonliving) material.",false,
+  "The ratios are reversed: bone consists of one-third organic (living) material and two-thirds inorganic (nonliving) material.");
+TF("Composition",1,"Inorganic material gives bone hardness and strength and makes it opaque on an X-ray.",true,
+  "Page 1 directly attributes hardness, strength, and X-ray opacity to the inorganic portion of bone.");
+TF("Composition",1,"The organic portion of bone is responsible for making bone rigid and hard.",false,
+  "The organic material gives bone elasticity, whereas the inorganic material provides hardness and strength.");
+TF("Macroscopic structure",1,"Compact bone tends to be thick along the shaft and thin at the ends of long bones.",true,
+  "This exact distribution of compact bone thickness in long bones is stated on page 1.");
+TF("Macroscopic structure",1,"In the flat bones of the skull, compact bone is thin in the plates.",false,
+  "The text states that compact bone is thick in the plates of the flat bones of the skull.");
+TF("Macroscopic structure",1,"Vertebrae are given as an example of irregular bones whose external shell is made of compact bone.",true,
+  "Page 1 cites vertebrae as the example of irregular bones.");
+TF("Microscopic structure",1,"The Latin word \"trabeculae\" translates to \"little tubes.\"",false,
+  "Trabeculae means \"little beams\" in Latin.");
+TF("Microscopic structure",1,"Cancellous bone makes up most of the articular ends of bones.",true,
+  "Page 2 explicitly notes that cancellous bone makes up most of the articular ends of bones.");
+TF("Pores",1,"The spaces between trabeculae are uniform and never vary with age, site, or disease.",false,
+  "Trabecular spaces filled with bone marrow vary based on anatomical site, age, and disease state.");
+TF("Pores",1,"Pores in bone affect biomechanical properties and are crucial in designing orthopaedic implants and treatments.",true,
+  "This is explicitly listed under \"Importance of Pores\" on page 2.");
+TF("Microscopic structure",1,"In trabecular bone, lamellae are arranged into circular cylindrical osteons.",false,
+  "In trabecular bone, lamellae are mainly arranged parallel to each other; cylindrical osteons are found in cortical (compact) bone.");
+TF("Microscopic structure",1,"Haversian canals are longitudinal vascular channels.",true,
+  "Page 3 defines Haversian canals as longitudinal vascular channels.");
+TF("Microscopic structure",1,"Volkmann canals are longitudinal vascular channels.",false,
+  "Volkmann canals are transverse vascular channels, not longitudinal ones.");
+TF("Bone cells",1,"Osteoblasts are derived from mesenchymal stem cells and are found on new bone surfaces.",true,
+  "Page 5 states both the mesenchymal stem cell origin and new-bone-surface location of osteoblasts.");
+TF("Bone cells",1,"The bone matrix (osteoid) secreted by osteoblasts is mainly composed of Type II collagen.",false,
+  "Osteoid is mainly composed of Type I collagen, not Type II collagen.");
+TF("Bone cells",1,"Some osteoblasts become osteocytes when they are trapped in the bone matrix.",true,
+  "Both pages 5 and 6 confirm that osteocytes are mature bone cells derived from trapped osteoblasts.");
+TF("Bone cells",1,"Osteoclasts are primarily involved in building new matrix and depositing calcium.",false,
+  "Osteoclasts break down and absorb old bone tissue; osteoblasts build osteoid and control calcium/mineral deposition.");
+TF("Bone cells",1,"The endosteum lines the medullary canal and contains osteoclasts responsible for bone resorption.",true,
+  "Page 6 defines the endosteum as the membrane lining the medullary canal containing osteoclasts mainly responsible for bone resorption.");
+TF("Structure of bone",1,"In adult bone, the epiphysis is cartilaginous and known as the epiphyseal plate.",false,
+  "In adult bone, the epiphysis is osseous; it is cartilaginous (epiphyseal plate) only in growing bone.");
+TF("Structure of bone",1,"Longitudinal growth occurs at the epiphyseal plate through the manufacturing of new bone.",true,
+  "Page 6 explicitly attributes longitudinal growth to the manufacturing of new bone at the epiphyseal plate.");
+TF("Structure of bone",1,"The metaphysis is composed mostly of compact bone and serves as the hollow shaft.",false,
+  "The metaphysis is the flared region made mostly of cancellous bone supporting the epiphysis; the diaphysis is the main shaft made mostly of compact bone.");
+TF("Structure of bone",1,"The periosteum covers all of the bone except the articular surfaces that are covered with hyaline cartilage.",true,
+  "This exact exclusion is stated in the description of periosteum on page 6.");
+TF("Structure of bone",1,"The periosteum is mainly responsible for longitudinal growth of bone rather than growth in diameter.",false,
+  "The periosteum promotes growth in diameter of immature bone; longitudinal growth occurs at the epiphyseal plate.");
 
 /* ---- Streak multiplier + labels ---- */
 const STREAK_STEPS = [[5,2.0],[3,1.5],[2,1.2],[0,1.0]];
@@ -1219,15 +1489,17 @@ function setText_(e, v) { if (e.textContent !== v) e.textContent = v; }
 /* ---------------------------------------------------- score helpers */
 function addPoints(p, o = {}) {
   const t = T(); if (!t || !p) return 0;
-  const g = o.game || S.game; t.scores[g] += p; S.R.points += p;
+  const g = o.game || S.game; t.scores[g] += p; S.R.points += p; gbAdd(p);
   if (o.x !== undefined) FX.pop((p > 0 ? '+' : '') + p, o.x, o.y, o.col || C.o600, o.size || 20);
   refreshHUD(); save(); return p;
 }
 
 /* ---------------------------------------------------- question engine */
-function pickQ(t) {
-  let pool = QB.filter(q => !t.seen.includes(q.id));
-  if (pool.length < 6) { t.seen = []; pool = QB.slice(); }
+const fitsCanvas = q => !q.tf && q.o.length >= 4 && q.q.length <= 110 && q.o.every(o => o.length <= 34);   // games that print the answers inside small shapes only use short questions
+function pickQ(t, canvasOnly) {
+  const okQ = canvasOnly ? fitsCanvas : () => true;
+  let pool = QB.filter(q => okQ(q) && !t.seen.includes(q.id));
+  if (pool.length < 6) { t.seen = []; pool = QB.filter(okQ); }
   const w = t.answered < 4 ? { 1: 3, 2: 3, 3: 0.4 } : { 1: 2, 2: 3, 3: 2 };
   const lv = [1, 2, 3].filter(l => pool.some(q => q.d === l));
   let r = Math.random() * lv.reduce((a, l) => a + w[l], 0), pickL = lv[0];
@@ -1235,6 +1507,7 @@ function pickQ(t) {
   const q = pick(pool.filter(x => x.d === pickL)); t.seen.push(q.id); return q;
 }
 function mcq(q, n = 4) {
+  if (q.tf) return { opts: ['True', 'False'], ci: q.o[0] === 'True' ? 0 : 1 };       // true/false questions keep a fixed order
   const wrong = shuffle(q.o.slice(1)).slice(0, n - 1), opts = shuffle([q.o[0], ...wrong]);
   return { opts, ci: opts.indexOf(q.o[0]) };
 }
@@ -1246,7 +1519,7 @@ function registerAnswer(q, correct, meta = {}) {
     t.streak = 0; S.R.wrong++;
     if (!t.missed.some(m => m.id === q.id)) t.missed.push({ id: q.id, t: q.t, q: q.q, a: q.ans || q.o[0], e: q.e });
   }
-  refreshHUD(); save();
+  pgAnswer(q, correct, t.streak); refreshHUD(); save();
   return { correct, mult: correct ? streakMult(t.streak) : 1, streak: t.streak, d: q.d || 1, hinted: !!meta.hinted, q };
 }
 function awardAnswer(base, res, o = {}) {
@@ -1266,7 +1539,7 @@ function askModal(cfg) {
   setText('#qPrompt', q.q);
   $('#qOpts').innerHTML = m.opts.map((o, i) => `<button type="button" class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
   $('#qFb').classList.add('hidden'); $('#qNext').classList.add('hidden');
-  const hb = $('#qHint'); hb.classList.remove('hidden'); hb.disabled = t.hints <= 0; hb.textContent = `50:50 hint (${t.hints} left) · half points`;
+  const hb = $('#qHint'); hb.classList.toggle('hidden', !!q.tf); hb.disabled = t.hints <= 0; hb.textContent = `50:50 hint (${t.hints} left) · half points`;
   $('#qTimer').classList.remove('low'); $('#qTimer i').style.transform = 'scaleX(1)';
   $('#qModal').classList.remove('hidden');
 }
@@ -1380,7 +1653,7 @@ function pauseRound() {
 }
 function resumeRound() { if (S.round !== 'paused') return; hideOverlay(); S.round = 'count'; S.count = 1.2; S.lastDigit = ''; setPauseLabel(); }
 function endRound(title, text, good = false) {
-  if (S.round === 'over') return; S.round = 'over'; keysDown.clear(); Slow.t = 0; const t = T(); t.played[S.game] = true;
+  if (S.round === 'over') return; S.round = 'over'; keysDown.clear(); Slow.t = 0; const t = T(); t.played[S.game] = true; pgRound(S.game, S.R);
   Sound.play(good ? 'win' : 'lose'); setPauseLabel();
   showOverlay({
     badge: good ? 'Round cleared' : 'Round over', title, text,
@@ -1460,13 +1733,13 @@ function startMatch(game) {
 function enterArena() {
   S.view = 'arena'; $('#lobbyView').classList.add('hidden'); $('#arenaView').classList.remove('hidden');
   $('#clockBox').classList.remove('hidden'); $('#standingsBtn').classList.remove('hidden');
-  buildTabs(); refreshHUD(); refreshClocks(); syncFocus(); setTimeout(resize, 0);
+  buildTabs(); refreshHUD(); refreshClocks(); syncFocus(); setTimeout(resize, 0); gbTick();
 }
 function goLobby() {
   if (S.round === 'running' || S.round === 'count') pauseRound();
   S.view = 'lobby'; $('#arenaView').classList.add('hidden'); $('#lobbyView').classList.remove('hidden'); exitFS(); syncFocus();
   if (!S.match.active) { $('#clockBox').classList.add('hidden'); $('#standingsBtn').classList.add('hidden'); }
-  renderLobby(); window.scrollTo({ top: 0 });
+  renderLobby(); gbTick(); window.scrollTo({ top: 0 });
 }
 function resumeMatch() { if (!S.match.active) return; fsDeclined = false; enterArena(); if (S.focus) enterFS(); if (S.round === 'idle') showHandover(null); }
 function finishMatch(reason) {
@@ -1635,7 +1908,7 @@ function renderPills() {
   $$('#durPills .pill').forEach(p => p.classList.toggle('on', +p.dataset.min === S.minutes));
   $$('#turnPills .pill').forEach(p => p.classList.toggle('on', +p.dataset.turn === S.turnLen));
 }
-function renderLobby() { renderRoster(); renderTimeSplit(); renderResume(); renderPills(); }
+function renderLobby() { renderRoster(); renderTimeSplit(); renderResume(); renderPills(); pgRender(); }
 function buildGameCards() {
   $('#gamesGrid').innerHTML = GKEYS.map((k, i) => { const g = GAMES[k]; return `<div class="card gcard"><div>
     <div class="row between"><span class="chip">Game ${i + 1} · ${esc(g.tag)}</span><div class="gicon">${g.icon}</div></div>
@@ -1698,7 +1971,8 @@ function showStandings(final, reason) {
   } else if (S.teams.some(t => t.answered)) { det.classList.remove('hidden'); det.open = false; setText('#reviewSum', 'No missed questions so far. Great work!'); $('#reviewList').innerHTML = ''; }
   else det.classList.add('hidden');
   $('#endBack').classList.toggle('hidden', final); $('#endAgain').classList.toggle('hidden', !final); $('#endNew').classList.toggle('hidden', !final);
-  $('#endModal').classList.remove('hidden'); if (final) { Sound.play('win'); }
+  $('#endModal').classList.remove('hidden'); $('#endShare').classList.toggle('hidden', !final); $('#endPractice').classList.toggle('hidden', !final);
+  if (final) { pgMatchDone('solo:' + Date.now(), false); PG.last = { kind: 'solo', rows: r.slice(0, 4).map((t, i) => ({ rank: i + 1, name: t.name, score: total(t), mine: false })), me: '' }; Sound.play('win'); gbEndLine('#gbEnd'); } else $('#gbEnd').classList.add('hidden');
 }
 $('#endBack').addEventListener('click', () => { $('#endModal').classList.add('hidden'); });
 $('#endAgain').addEventListener('click', () => { $('#endModal').classList.add('hidden'); startMatch(S.game); });
@@ -1820,7 +2094,7 @@ function chip(g, text, x, y, o = {}) {
   }
 
   function announce() {
-    const t = T(), q = pickQ(t);
+    const t = T(), q = pickQ(t, true);
     const choices = shuffle([q.o[0], ...shuffle(q.o.slice(1)).slice(0, 2)]);
     R.q = q; R.choices = choices; R.ci = choices.indexOf(q.o[0]); R.pending = 3.2;
     setBanner('Answer gate ahead', q.q, undefined); setStrip(choices); slowmo(10);
@@ -2263,7 +2537,7 @@ function chip(g, text, x, y, o = {}) {
   function pos(e) { const s = spawnPoint(e.a), c = center(), k = clamp(e.t / e.dur, 0, 1); return { x: lerp(s.x, c.x, k), y: lerp(s.y, c.y, k) }; }
 
   function startWave() {
-    const q = pickQ(T()), m = mcq(q, 4); D.q = q; D.wave++; D.state = 'active'; D.waveWrong = 0; D.carriers = [];
+    const q = pickQ(T(), true), m = mcq(q, 4); D.q = q; D.wave++; D.state = 'active'; D.waveWrong = 0; D.carriers = [];
     const base = Math.random() * TAU, dur = Math.max(10, 18 - D.wave * 0.55);
     m.opts.forEach((o, i) => D.carriers.push({ text: o, correct: i === m.ci, a: base + i * TAU / 4 + rand(-0.25, 0.25), t: 0, dur: dur * rand(0.92, 1.08), kind: 'carrier', seed: Math.random() * 9 }));
     setBanner(`Wave ${D.wave} · Shoot the osteoclast carrying the correct answer`, q.q, undefined); Sound.play('gate'); slowmo(10);
@@ -3082,13 +3356,1044 @@ function chip(g, text, x, y, o = {}) {
 })();
 
 /* =====================================================================
+   RELAY MODE - works with NO server of your own (GitHub Pages is enough).
+   The phone that creates the room also runs the room logic (the "host engine").
+   Everybody talks to it through a free public MQTT broker over secure WebSocket.
+   The game file contains its own tiny MQTT client, so nothing is downloaded.
+   ===================================================================== */
+const RELAY_BROKERS = [
+  { id: 'A', name: 'EMQX', url: 'wss://broker.emqx.io:8084/mqtt' },
+  { id: 'B', name: 'Mosquitto', url: 'wss://test.mosquitto.org:8081' },
+  { id: 'C', name: 'HiveMQ', url: 'wss://broker.hivemq.com:8884/mqtt' }
+];
+(function () {            // local testing only: ?broker=ws://127.0.0.1:PORT (loopback addresses only)
+  try {
+    let b = new URLSearchParams(location.search).get('broker'); try { if (b) sessionStorage.setItem('kin2-test-broker', b); else b = sessionStorage.getItem('kin2-test-broker'); } catch (_) { /* ignore */ }
+    const list = b ? b.split(',') : [], okL = /^ws:\/\/(127\.0\.0\.1|localhost)(:\d+)?(\/.*)?$/;
+    if (list.length && list.length <= 3 && list.every(x => okL.test(x))) { RELAY_BROKERS.length = 0; list.forEach((x, i) => RELAY_BROKERS.push({ id: 'ABC'[i], name: 'Local test' + (list.length > 1 ? ' ' + (i + 1) : ''), url: x })); }
+  } catch (_) { /* ignore */ }
+})();
+const RELAY_PREFIX = 'kin2bl1/';
+const RELAY_SAVE = 'kin2-relay-host';
+const rt = (code, s) => RELAY_PREFIX + code + '/' + s;
+const _te = new TextEncoder(), _td = new TextDecoder();
+const rhex = n => { const a = new Uint8Array(n); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (let i = 0; i < n; i++) a[i] = Math.random() * 256; return Array.from(a, x => x.toString(16).padStart(2, '0')).join(''); };
+const RCODE = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+const rcode4 = () => { const a = new Uint8Array(4); if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(a); else for (let i = 0; i < 4; i++) a[i] = Math.random() * 256; return Array.from(a, x => RCODE[x % RCODE.length]).join(''); };
+
+/* ------------------------------------------------------------ tiny MQTT 3.1.1 client (QoS 0, retained, over WebSocket) */
+function mqFrame(first, body) {
+  const rl = []; let n = body.length;
+  do { let d = n % 128; n = Math.floor(n / 128); if (n > 0) d |= 128; rl.push(d); } while (n > 0);
+  const out = new Uint8Array(1 + rl.length + body.length);
+  out[0] = first; out.set(rl, 1); out.set(body, 1 + rl.length); return out;
+}
+function mqMatch(f, t) {
+  const a = f.split('/'), b = t.split('/');
+  for (let i = 0; i < a.length; i++) { if (a[i] === '#') return true; if (i >= b.length) return false; if (a[i] !== '+' && a[i] !== b[i]) return false; }
+  return a.length === b.length;
+}
+class MQ {
+  constructor(url) {
+    this.url = url; this.cid = 'bl' + rhex(7); this.ws = null; this.up = false; this.subs = new Map(); this.buf = new Uint8Array(0);
+    this.lastRx = 0; this.stopped = false; this.backoff = 700; this.pkt = 1; this.onUp = null; this.onDown = null; this.pingT = 0; this.rt = 0; this.waiters = [];
+  }
+  connect(ms) {                                   // resolves true when connected, false after ms
+    this.stopped = false;
+    if (this.up) return Promise.resolve(true);
+    if (!this.ws) this._open();
+    return new Promise(res => {
+      const w = { res, t: setTimeout(() => { this.waiters = this.waiters.filter(x => x !== w); res(false); }, ms || 7000) };
+      this.waiters.push(w);
+    });
+  }
+  stop() {
+    this.stopped = true; clearTimeout(this.rt); clearInterval(this.pingT);
+    try { if (this.up && this.ws) this.ws.send(Uint8Array.of(0xE0, 0)); } catch (_) { /* ignore */ }
+    const ws = this.ws; this.ws = null; this.up = false; try { ws && ws.close(); } catch (_) { /* ignore */ }
+  }
+  reconnectNow() { this.backoff = 150; this._down(); }
+  _open() {
+    let ws; try { ws = new WebSocket(this.url, 'mqtt'); } catch (e) { this._later(); return; }
+    ws.binaryType = 'arraybuffer'; this.ws = ws; this.buf = new Uint8Array(0);
+    ws.onopen = () => { if (this.ws === ws) this._send(this._connectPkt()); };
+    ws.onmessage = ev => { if (this.ws !== ws) return; this.lastRx = Date.now(); try { this._feed(new Uint8Array(ev.data)); } catch (e) { console.error('mqtt', e); } };
+    ws.onclose = () => { if (this.ws === ws) this._down(); };
+    ws.onerror = () => { /* onclose follows */ };
+  }
+  _later() { if (this.stopped) return; clearTimeout(this.rt); this.rt = setTimeout(() => { if (!this.stopped && !this.up && !this.ws) this._open(); }, this.backoff); this.backoff = Math.min(this.backoff * 1.7, 6000); }
+  _down() {
+    const was = this.up; this.up = false; clearInterval(this.pingT);
+    const ws = this.ws; this.ws = null; try { ws && ws.close(); } catch (_) { /* ignore */ }
+    if (was && this.onDown) { try { this.onDown(); } catch (_) { /* ignore */ } }
+    this._later();
+  }
+  _send(b) { try { if (this.ws && this.ws.readyState === 1) this.ws.send(b); } catch (_) { /* ignore */ } }
+  _connectPkt() {
+    const cid = _te.encode(this.cid), body = new Uint8Array(12 + cid.length); let i = 0;
+    body[i++] = 0; body[i++] = 4; body[i++] = 77; body[i++] = 81; body[i++] = 84; body[i++] = 84;      // "MQTT"
+    body[i++] = 4; body[i++] = 2; body[i++] = 0; body[i++] = 30;                                         // level 4, clean session, keepalive 30 s
+    body[i++] = cid.length >> 8; body[i++] = cid.length & 255; body.set(cid, i);
+    return mqFrame(0x10, body);
+  }
+  _connected() {
+    this.up = true; this.backoff = 700; this.lastRx = Date.now();
+    this.subs.forEach((_, t) => this._subscribe(t));
+    clearInterval(this.pingT);
+    this.pingT = setInterval(() => {
+      if (!this.up) return;
+      if (Date.now() - this.lastRx > 30000) { this._down(); return; }
+      this._send(Uint8Array.of(0xC0, 0));
+    }, 10000);
+    const w = this.waiters; this.waiters = []; w.forEach(x => { clearTimeout(x.t); x.res(true); });
+    if (this.onUp) { try { this.onUp(); } catch (e) { console.error(e); } }
+  }
+  _nid() { this.pkt = (this.pkt % 65535) + 1; return this.pkt; }
+  _topicPkt(first, topic, withQos) {
+    const t = _te.encode(topic), id = this._nid(), body = new Uint8Array(4 + t.length + (withQos ? 1 : 0));
+    body[0] = id >> 8; body[1] = id & 255; body[2] = t.length >> 8; body[3] = t.length & 255; body.set(t, 4);
+    return mqFrame(first, body);
+  }
+  _subscribe(topic) { this._send(this._topicPkt(0x82, topic, true)); }
+  sub(topic, fn) { this.subs.set(topic, fn); if (this.up) this._subscribe(topic); }
+  unsub(topic) { this.subs.delete(topic); if (this.up) this._send(this._topicPkt(0xA2, topic, false)); }
+  publish(topic, payload, retain) {
+    if (!this.up) return false;
+    const t = _te.encode(topic), p = typeof payload === 'string' ? _te.encode(payload) : payload;
+    const body = new Uint8Array(2 + t.length + p.length);
+    body[0] = t.length >> 8; body[1] = t.length & 255; body.set(t, 2); body.set(p, 2 + t.length);
+    this._send(mqFrame(0x30 | (retain ? 1 : 0), body)); return true;
+  }
+  _feed(chunk) {
+    let b = chunk;
+    if (this.buf.length) { b = new Uint8Array(this.buf.length + chunk.length); b.set(this.buf); b.set(chunk, this.buf.length); }
+    let i = 0;
+    while (b.length - i >= 2) {
+      let j = i + 1, mult = 1, len = 0, ok = false;
+      for (let k = 0; k < 4 && j < b.length; k++) { const d = b[j++]; len += (d & 127) * mult; mult *= 128; if (!(d & 128)) { ok = true; break; } }
+      if (!ok || b.length - j < len) break;
+      this._packet(b[i], b.subarray(j, j + len)); i = j + len;
+    }
+    this.buf = i < b.length ? b.slice(i) : new Uint8Array(0);
+  }
+  _packet(h, b) {
+    const type = h >> 4;
+    if (type === 2) { if (b[1] === 0) this._connected(); else { this.stopped = true; this._down(); } return; }
+    if (type !== 3) return;                                      // SUBACK / PINGRESP / UNSUBACK need no action
+    const qos = (h >> 1) & 3, retained = !!(h & 1), tl = (b[0] << 8) | b[1], topic = _td.decode(b.subarray(2, 2 + tl));
+    const off = 2 + tl + (qos > 0 ? 2 : 0), pl = _td.decode(b.subarray(off));
+    const hit = this.subs.get(topic);
+    if (hit) { try { hit(pl, retained, topic); } catch (e) { console.error('mqtt handler', e); } }
+    this.subs.forEach((fn, f) => {                                 // wildcard filters (+ and #), used by the global ranking
+      if (f === topic || (f.indexOf('+') < 0 && f.indexOf('#') < 0) || !mqMatch(f, topic)) return;
+      try { fn(pl, retained, topic); } catch (e) { console.error('mqtt handler', e); }
+    });
+  }
+}
+
+/* ------------------------------------------------------------ the room engine (runs in the host's browser; same rules as server.js) */
+function RoomEngine(init, hooks) {
+  const MAXP = 80, MAXT = 8, COUNTDOWN = 6000, GRACE = 3500, MINS = [3, 5, 10, 15, 20, 30], PRESENT = 10000;
+  const now = () => Date.now();
+  const cleanS = (s, n) => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, n);
+  const room = { code: init.code, hostKey: init.hostKey, phase: 'lobby', minutes: MINS.includes(+init.minutes) ? +init.minutes : 10, teamMode: init.teamMode === 'avg' ? 'avg' : 'sum', startsAt: 0, endsAt: 0, teams: [], players: new Map(), hostPid: null, v: now(), timer: 0, lastFlush: 0, dirty: false, lastSave: 0 };
+  const seen = new Map();
+  if (init.state) {
+    const s = init.state;
+    Object.assign(room, { phase: s.phase, minutes: s.minutes, teamMode: s.teamMode, startsAt: s.startsAt, endsAt: s.endsAt, teams: s.teams || [], hostPid: s.hostPid, v: Math.max(now(), (s.v || 0) + 1) });
+    (s.players || []).forEach(p => { p.lastSeen = now(); room.players.set(p.id, p); });
+  }
+  const blankPer = () => { const o = {}; GKEYS.forEach(g => { o[g] = 0; }); return o; };
+  const ok = o => ({ status: 200, json: Object.assign({ ok: true }, o || {}) });
+  const fail = (status, msg) => ({ status, json: { ok: false, error: msg } });
+  function snapshot() {
+    return {
+      code: room.code, phase: room.phase, minutes: room.minutes, teamMode: room.teamMode, now: now(), startsAt: room.startsAt, endsAt: room.endsAt, hostPid: room.hostPid, v: ++room.v,
+      teams: room.teams.map(t => ({ id: t.id, name: t.name, ci: t.ci })),
+      players: [...room.players.values()].map(p => ({ id: p.id, name: p.name, team: p.teamId, score: p.score, per: p.per, a: p.answered, c: p.correct, b: p.best, on: (now() - p.lastSeen < PRESENT) ? 1 : 0, r: p.ready ? 1 : 0, g: p.game, h: p.host ? 1 : 0, s: p.spectator ? 1 : 0 }))
+    };
+  }
+  function flush() { clearTimeout(room.timer); room.timer = 0; room.lastFlush = now(); room.dirty = true; hooks.snap(snapshot()); }
+  function schedule(delay) { if (room.timer) return; room.timer = setTimeout(flush, delay || 450); }
+  function pruneTeams() { if (room.phase !== 'lobby') return; room.teams = room.teams.filter(t => [...room.players.values()].some(p => p.teamId === t.id)); }
+  function pickColor() { const used = room.teams.map(t => t.ci); for (let i = 0; i < MAXT; i++) if (!used.includes(i)) return i; return 0; }
+  function addTeam(name) {
+    name = cleanS(name, 22); if (!name) return { err: 'Please type a team name.' };
+    const ex = room.teams.find(t => t.name.toLowerCase() === name.toLowerCase()); if (ex) return { team: ex, existing: true };
+    if (room.teams.length >= MAXT) return { err: 'This room already has ' + MAXT + ' teams. Join one of them.' };
+    const team = { id: 't' + rhex(3), name, ci: pickColor() }; room.teams.push(team); return { team };
+  }
+  function uniqueName(name) {
+    const taken = new Set([...room.players.values()].map(p => p.name.toLowerCase()));
+    if (!taken.has(name.toLowerCase())) return name;
+    for (let i = 2; i < 99; i++) { const n = name.slice(0, 16) + ' ' + i; if (!taken.has(n.toLowerCase())) return n; }
+    return name + ' ' + rhex(1);
+  }
+  function resetScores(keepReady) { room.players.forEach(p => { p.score = 0; p.per = blankPer(); p.answered = 0; p.correct = 0; p.best = 0; p.lastScoreAt = 0; if (!keepReady) p.ready = false; }); }
+  function finish() { if (room.phase !== 'playing') return; room.phase = 'ended'; flush(); }
+  const auth = b => { const p = room.players.get(String(b.pid || '')); return p && p.token === String(b.token || '') ? p : null; };
+  const info = () => { const s = snapshot(); return infoFromSnap(s); };
+
+  function handle(route, body) {
+    body = body && typeof body === 'object' ? body : {};
+    if (route === 'room') return ok(info());
+    if (route === 'join') {
+      let p = auth(body);
+      if (p) { p.lastSeen = now(); return ok({ pid: p.id, token: p.token, host: p.host, snap: snapshot() }); }
+      if (body.pid) return fail(410, 'Your session in this room has ended. Join again.');
+      if (room.players.size >= MAXP) return fail(403, 'This room is full.');
+      const name = cleanS(body.name, 18); if (!name) return fail(400, 'Please type your name.');
+      const isHostKey = !!(body.hostKey && body.hostKey === room.hostKey), spectator = !!(body.spectator && isHostKey);
+      let team = null, existing = false;
+      if (!spectator) {
+        if (body.teamId) team = room.teams.find(t => t.id === body.teamId);
+        else if (body.newTeam) { const r = addTeam(body.newTeam); if (r.err) return fail(400, r.err); team = r.team; existing = !!r.existing; }
+        if (!team) return fail(400, 'Pick a team or create one.');
+      }
+      p = { id: 'p' + rhex(3), token: rhex(12), name: uniqueName(name), teamId: team ? team.id : null, score: 0, per: blankPer(), answered: 0, correct: 0, best: 0, ready: false, game: 'runner', spectator, host: false, lastSeen: now(), lastScoreAt: 0 };
+      room.players.set(p.id, p);
+      if (isHostKey) { const old = room.players.get(room.hostPid); if (old) old.host = false; p.host = true; room.hostPid = p.id; }
+      flush();
+      return ok({ pid: p.id, token: p.token, host: p.host, existingTeam: existing, snap: snapshot() });
+    }
+    const me = auth(body); if (!me) return fail(410, 'Your session in this room has ended. Join again.');
+    me.lastSeen = now();
+    if (route === 'hb') return ok();
+    if (route === 'team') {
+      if (room.phase !== 'lobby') return fail(409, 'Teams are locked while a match is running.');
+      if (me.spectator) return fail(409, 'Spectators do not have a team.');
+      let team = null, existing = false;
+      if (body.teamId) team = room.teams.find(t => t.id === body.teamId);
+      else if (body.newTeam) { const r = addTeam(body.newTeam); if (r.err) return fail(400, r.err); team = r.team; existing = !!r.existing; }
+      if (!team) return fail(400, 'Pick a team or create one.');
+      me.teamId = team.id; pruneTeams(); flush(); return ok({ existingTeam: existing });
+    }
+    if (route === 'ready') {
+      if (room.phase === 'lobby') { me.ready = !!body.ready; if (GKEYS.includes(body.game)) me.game = body.game; schedule(150); }
+      return ok();
+    }
+    if (route === 'score') {
+      const t = now();
+      if (room.phase !== 'playing' || t < room.startsAt - 800 || t > room.endsAt + GRACE || me.spectator) return ok({ ignored: true });
+      const st = body.state || {}, per = blankPer(); let total = 0;
+      GKEYS.forEach(g => { const v = Math.round(Number(st.per && st.per[g]) || 0); per[g] = clamp(v, -2000, 50000); total += per[g]; });
+      const dt = Math.max(1, (t - (me.lastScoreAt || room.startsAt || t - 1000)) / 1000), maxGain = 400 + 50 * dt;
+      const elapsed = Math.max(0, (Math.min(t, room.endsAt + GRACE) - room.startsAt) / 1000);
+      total = clamp(total, 0, Math.min(me.score + maxGain, 600 + 45 * elapsed));
+      me.score = Math.round(total); me.per = per; me.lastScoreAt = t;
+      me.answered = clamp(Math.round(+st.a || 0), 0, 9999); me.correct = clamp(Math.round(+st.c || 0), 0, me.answered); me.best = clamp(Math.round(+st.b || 0), 0, me.correct);
+      schedule(t > room.endsAt ? 80 : 450); return ok();
+    }
+    if (route === 'leave') {
+      if (me.host) { close(); return ok(); }                  // the host's phone IS the room: leaving closes it
+      if (room.phase === 'lobby') room.players.delete(me.id); else me.lastSeen = 0;
+      pruneTeams(); flush(); return ok();
+    }
+    if (route === 'host') {
+      if (!me.host) return fail(403, 'Only the host can do that.');
+      const act = body.action;
+      if (act === 'settings') {
+        if (room.phase !== 'lobby') return fail(409, 'Settings are locked after the match starts.');
+        if (MINS.includes(+body.minutes)) room.minutes = +body.minutes;
+        if (body.teamMode === 'sum' || body.teamMode === 'avg') room.teamMode = body.teamMode;
+        flush(); return ok();
+      }
+      if (act === 'start') {
+        if (room.phase !== 'lobby') return fail(409, 'The match already started.');
+        if (![...room.players.values()].some(p => !p.spectator && p.teamId)) return fail(409, 'At least one player with a team is needed.');
+        room.phase = 'playing'; room.startsAt = now() + COUNTDOWN; room.endsAt = room.startsAt + room.minutes * 60000; resetScores(true);
+        flush(); return ok();
+      }
+      if (act === 'end') {
+        if (room.phase !== 'playing') return fail(409, 'No match is running.');
+        room.endsAt = Math.min(room.endsAt, now() + 300); flush(); return ok();
+      }
+      if (act === 'again') {
+        if (room.phase === 'playing') return fail(409, 'End the match first.');
+        room.phase = 'lobby'; room.startsAt = room.endsAt = 0; resetScores(false); flush(); return ok();
+      }
+      if (act === 'kick') {
+        const v = room.players.get(String(body.target || ''));
+        if (!v || v.id === me.id) return fail(400, 'Cannot remove that player.');
+        hooks.ev({ t: 'kicked', pid: v.id }); room.players.delete(v.id); pruneTeams(); flush(); return ok();
+      }
+      if (act === 'close') { close(); return ok(); }
+      return fail(400, 'Unknown action');
+    }
+    return fail(404, 'Not found');
+  }
+  function request(m) {                                         // a request that arrived through the relay
+    const key = m.cid + ':' + m.rid, c = seen.get(key); if (c) return c.res;     // a retried request gets the same answer, never runs twice
+    const res = handle(String(m.path || ''), m.body);
+    if (!m.nr) seen.set(key, { t: now(), res });
+    return res;
+  }
+  function tick() {
+    const t = now();
+    if (room.phase === 'playing' && t > room.endsAt + GRACE) finish();
+    if (t - room.lastFlush > 2800) flush();                     // heartbeat: also tells phones that the host is alive
+    seen.forEach((v, k) => { if (t - v.t > 60000) seen.delete(k); });
+    if (room.dirty && t - room.lastSave > 1500) { room.dirty = false; room.lastSave = t; hooks.save(serialize()); }
+  }
+  function serialize() { return { code: room.code, hostKey: room.hostKey, phase: room.phase, minutes: room.minutes, teamMode: room.teamMode, startsAt: room.startsAt, endsAt: room.endsAt, teams: room.teams, hostPid: room.hostPid, v: room.v, players: [...room.players.values()] }; }
+  function close() { clearTimeout(room.timer); hooks.close(); }
+  return { room, handle, request, snapshot, tick, flush, info, serialize, close };
+}
+function infoFromSnap(s) {
+  return { ok: true, code: s.code, phase: s.phase, minutes: s.minutes, teamMode: s.teamMode, players: s.players.length, teams: s.teams.map(t => ({ id: t.id, name: t.name, ci: t.ci, n: s.players.filter(p => p.team === t.id).length })) };
+}
+
+/* ------------------------------------------------------------ relay glue: create / join / request / watch */
+const Relay = { mq: null, idx: -1, cid: 'c' + rhex(5), rid: 0, pending: new Map(), host: null, lastSnapAt: 0, resFor: '', watch: 0 };
+const relayOk = o => Object.assign({}, o.json, { status: o.status });
+const R_NOCONN = 'Cannot reach the free live connection. Check your internet, or try mobile data if you are on a school Wi-Fi.';
+
+async function relayProbe() {                                  // which free relay can this phone reach? returns its name or ''
+  for (const b of RELAY_BROKERS) {
+    const mq = new MQ(b.url); const up = await mq.connect(6000); mq.stop();
+    if (up) return b.name;
+  }
+  return '';
+}
+async function relayEnsure(code) {
+  const idx = RELAY_BROKERS.findIndex(b => b.id === code[0]); if (idx < 0) return null;
+  if (Relay.mq && Relay.idx === idx) return (Relay.mq.up || await Relay.mq.connect(7000)) ? Relay.mq : null;
+  if (Relay.mq) Relay.mq.stop();
+  const mq = new MQ(RELAY_BROKERS[idx].url);
+  if (!(await mq.connect(8000))) { mq.stop(); Relay.mq = null; Relay.idx = -1; return null; }
+  Relay.mq = mq; Relay.idx = idx; Relay.resFor = ''; return mq;
+}
+function relayTopicUsed(mq, code) {
+  return new Promise(res => {
+    const t = rt(code, 'snap'); let used = false;
+    mq.sub(t, () => { used = true; });
+    setTimeout(() => { mq.unsub(t); res(used); }, 900);
+  });
+}
+async function relayCreate(body) {
+  for (let i = 0; i < RELAY_BROKERS.length; i++) {
+    const mq = new MQ(RELAY_BROKERS[i].url);
+    if (!(await mq.connect(7000))) { mq.stop(); continue; }
+    let code = '';
+    for (let k = 0; k < 6 && !code; k++) { const c = RELAY_BROKERS[i].id + rcode4(); if (!(await relayTopicUsed(mq, c))) code = c; }
+    if (!code) { mq.stop(); continue; }
+    const hostKey = rhex(12);
+    startHost(mq, i, { code, hostKey, minutes: body.minutes, teamMode: body.teamMode });
+    return { ok: true, status: 200, code, hostKey };
+  }
+  return { ok: false, status: 0, error: R_NOCONN };
+}
+function startHost(mq, idx, init) {
+  const code = init.code;
+  if (Relay.mq && Relay.mq !== mq) Relay.mq.stop();
+  Relay.mq = mq; Relay.idx = idx;
+  const H = Relay.host = { code, hostKey: init.hostKey, onSnap: null, eng: null, last: null, tickT: 0 };
+  H.eng = RoomEngine(init, {
+    snap: s => {
+      H.last = s;
+      try { mq.publish(rt(code, 'snap'), JSON.stringify(s), true); } catch (_) { /* ignore */ }
+      setTimeout(() => { if (H.onSnap && Relay.host === H) H.onSnap(s); }, 0);
+    },
+    ev: e => { try { mq.publish(rt(code, 'ev'), JSON.stringify(e), false); } catch (_) { /* ignore */ } },
+    save: st => { try { localStorage.setItem(RELAY_SAVE, JSON.stringify({ code, hostKey: init.hostKey, savedAt: Date.now(), state: st })); } catch (_) { /* ignore */ } },
+    close: () => {
+      try { mq.publish(rt(code, 'ev'), JSON.stringify({ t: 'closed' }), false); mq.publish(rt(code, 'snap'), new Uint8Array(0), true); } catch (_) { /* ignore */ }
+      try { localStorage.removeItem(RELAY_SAVE); } catch (_) { /* ignore */ }
+      clearInterval(H.tickT); if (Relay.host === H) Relay.host = null;
+      setTimeout(() => { mq.stop(); }, 500);
+    }
+  });
+  mq.sub(rt(code, 'req'), pl => {
+    let m; try { m = JSON.parse(pl); } catch (_) { return; }
+    if (!m || typeof m !== 'object' || typeof m.cid !== 'string' || m.cid.length > 40) return;
+    const res = H.eng.request(m);
+    if (!m.nr && res) mq.publish(rt(code, 'res/' + m.cid), JSON.stringify({ rid: m.rid, status: res.status, json: res.json }), false);
+  });
+  mq.sub(rt(code, 'snap'), () => { /* hearing our own heartbeat proves the connection is alive */ });
+  mq.onUp = () => { setConn(true); H.eng.flush(); };
+  mq.onDown = () => setConn(false);
+  H.tickT = setInterval(() => H.eng.tick(), 500);
+  H.eng.flush(); relayWake();
+  window.addEventListener('pagehide', () => { try { localStorage.setItem(RELAY_SAVE, JSON.stringify({ code, hostKey: init.hostKey, savedAt: Date.now(), state: H.eng.serialize() })); } catch (_) { /* ignore */ } });
+}
+async function relayRestoreHost(code, hostKey) {
+  let saved = null; try { saved = JSON.parse(localStorage.getItem(RELAY_SAVE) || 'null'); } catch (_) { /* ignore */ }
+  if (!saved || saved.code !== code || saved.hostKey !== hostKey || Date.now() - saved.savedAt > 6 * 3600e3) return false;
+  const idx = RELAY_BROKERS.findIndex(b => b.id === code[0]); if (idx < 0) return false;
+  const mq = new MQ(RELAY_BROKERS[idx].url);
+  if (!(await mq.connect(8000))) { mq.stop(); return 'offline'; }
+  startHost(mq, idx, { code, hostKey, state: saved.state }); return true;
+}
+
+let relayWl = null;
+async function relayWake() { try { if (navigator.wakeLock && document.visibilityState === 'visible') relayWl = await navigator.wakeLock.request('screen'); } catch (_) { /* ignore */ } }
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState !== 'visible' || !L.relay) return;
+  if (Relay.host) relayWake();
+  if (Relay.mq && Date.now() - Relay.mq.lastRx > 20000) Relay.mq.reconnectNow();
+});
+window.addEventListener('online', () => { if (L.relay && Relay.mq) Relay.mq.reconnectNow(); });
+
+function onRelayRes(pl) { let r; try { r = JSON.parse(pl); } catch (_) { return; } const f = r && Relay.pending.get(r.rid); if (f) f(r); }
+async function relayRequest(code, route, body, nr) {
+  const mq = await relayEnsure(code);
+  if (!mq) return { ok: false, status: 0, error: R_NOCONN };
+  if (Relay.resFor !== code) { mq.sub(rt(code, 'res/' + Relay.cid), onRelayRes); Relay.resFor = code; }
+  const rid = ++Relay.rid, msg = JSON.stringify({ cid: Relay.cid, rid, path: route, body, nr: nr ? 1 : undefined }), topic = rt(code, 'req');
+  if (nr) { mq.publish(topic, msg); return { ok: true, status: 200 }; }
+  for (let a = 0; a < 3; a++) {
+    const r = await new Promise(res => {
+      const t = setTimeout(() => { Relay.pending.delete(rid); res(null); }, 3500);
+      Relay.pending.set(rid, v => { clearTimeout(t); Relay.pending.delete(rid); res(v); });
+      mq.publish(topic, msg);
+    });
+    if (r) return relayOk(r);
+    if (!mq.up) await mq.connect(3000);
+  }
+  return { ok: false, status: 0, error: 'The host did not answer. Make sure the host still has the game open on their phone, then try again.' };
+}
+function relayLookup(code) {
+  code = String(code || '').toUpperCase().trim();
+  const nf = { ok: false, status: 404, error: 'Room not found. Check the code and try again.' };
+  if (code.length !== 5 || !RELAY_BROKERS.some(b => b.id === code[0])) return Promise.resolve(nf);
+  if (Relay.host && Relay.host.code === code) return Promise.resolve(Object.assign({ status: 200 }, Relay.host.eng.info()));
+  if (L.pid && L.code === code && L.snap) return Promise.resolve(Object.assign({ status: 200 }, infoFromSnap(L.snap)));
+  return relayEnsure(code).then(mq => {
+    if (!mq) return { ok: false, status: 0, error: R_NOCONN };
+    const topic = rt(code, 'snap');
+    return new Promise(resolve => {
+      let got = null, done = false;
+      const fin = r => { if (done) return; done = true; clearTimeout(to); mq.unsub(topic); resolve(r); };
+      const to = setTimeout(() => fin(got ? { ok: false, status: 503, error: 'This room exists, but its host is not connected right now. Ask the host to open the game and keep it open, then try again.' } : nf), 4800);
+      mq.sub(topic, (pl, retained) => {
+        let s; try { s = JSON.parse(pl); } catch (_) { return; }
+        if (!s || !Array.isArray(s.players)) return;
+        got = s; if (!retained) fin(Object.assign({ status: 200 }, infoFromSnap(s)));          // a fresh snapshot proves the host is online
+      });
+    });
+  });
+}
+async function relayApi(path, body) {
+  const qi = path.indexOf('?'), route = qi < 0 ? path : path.slice(0, qi), q = new URLSearchParams(qi < 0 ? '' : path.slice(qi + 1));
+  if (route === 'ping') return { ok: true, status: 200, now: Date.now() };
+  if (route === 'rooms') return relayCreate(body || {});
+  if (route === 'room') return relayLookup(q.get('code'));
+  const code = String((body && body.code) || '').toUpperCase().trim();
+  if (Relay.host && Relay.host.code === code) return relayOk(Relay.host.eng.handle(route, body));
+  return relayRequest(code, route, body, route === 'score' || route === 'hb');
+}
+function relayConnect() {                                      // the relay twin of the EventSource connection
+  const code = L.code;
+  if (Relay.host && Relay.host.code === code) {
+    Relay.host.onSnap = s => { if (L.closed) return; setConn(true); L.tries = 0; applySnap(s); };
+    return;
+  }
+  const mq = Relay.mq; if (!mq) return;
+  Relay.lastSnapAt = Date.now(); L.lastV = 0;
+  mq.sub(rt(code, 'snap'), (pl, retained) => {
+    if (retained || L.closed) return;
+    let s; try { s = JSON.parse(pl); } catch (_) { return; }
+    if (!s || !Array.isArray(s.players) || (s.v && L.lastV && s.v < L.lastV)) return;
+    L.lastV = s.v || 0; Relay.lastSnapAt = Date.now(); setConn(true); L.tries = 0; applySnap(s);
+  });
+  mq.sub(rt(code, 'ev'), pl => {
+    let e; try { e = JSON.parse(pl); } catch (_) { return; }
+    if (e && e.t === 'closed') liveClosed(); else if (e && e.t === 'kicked' && e.pid === L.pid) liveKicked();
+  });
+  if (Relay.resFor !== code) { mq.sub(rt(code, 'res/' + Relay.cid), onRelayRes); Relay.resFor = code; }
+  if (!Relay.watch) Relay.watch = setInterval(relayWatch, 2000);
+}
+function relayWatch() {
+  if (!L.relay || !L.pid || L.closed) return;
+  if (Relay.host && Relay.host.code === L.code) { setConn(!!(Relay.mq && Relay.mq.up)); return; }
+  const stale = Date.now() - Relay.lastSnapAt;
+  if (stale > 9000) { setConn(false); if (Relay.mq && stale > 15000 && Date.now() - Relay.mq.lastRx > 15000) Relay.mq.reconnectNow(); }
+}
+
+/* =====================================================================
+   GLOBAL RANKING - one leaderboard for everybody who plays, inside a room or not.
+   Every point a phone earns is added to that phone's total. A player who joins with a nickname
+   keeps ONE small record on the free public MQTT brokers (a retained message on
+   kin2bl1/gb/<id>). Reading the board = subscribing to kin2bl1/gb/+ on the same brokers.
+   The record is written to all brokers and merged on read (highest total wins), so the
+   board survives one broker being down, and each phone re-sends its own record when it
+   notices a broker has lost it.
+   ===================================================================== */
+const GB_KEY = 'kin2-global', GB_TOPIC = RELAY_PREFIX + 'gb/', GB_ALL = GB_TOPIC + '+', GB_MAX = 1500, GB_CAP = 9999999;
+const GB = {
+  prof: { id: '', name: '', joined: false, t: 0, u: 0, clr: 0 },
+  links: [], watching: false, watchSince: 0, needUntil: 0, pushT: 0, saveT: 0, idleT: 0, rendT: 0, busy: 0,
+  more: false, editing: false, loaded: false, napUntil: 0, endSel: '', endAt: 0, sig: {}, lastOk: 0
+};
+const gbName = s => String(s == null ? '' : s).replace(/[\u0000-\u001f\u007f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 20);
+const gbIdOk = id => /^[0-9a-f]{12}$/.test(id);
+function gbSane(o) {
+  if (!o || typeof o !== 'object') return null;
+  const n = gbName(o.n), t = Math.round(+o.t), u = Math.round(+o.u) || 0;
+  if (!n || !isFinite(t) || t < 0 || t > GB_CAP) return null;
+  return { n, t, u };
+}
+
+/* ------------------------------------------------------------ this phone's profile */
+function gbLoad() {
+  try {
+    const o = JSON.parse(localStorage.getItem(GB_KEY) || 'null');
+    if (o && gbIdOk(String(o.id))) {
+      const nm = gbName(o.name);
+      Object.assign(GB.prof, { id: o.id, name: nm, joined: !!o.joined && nm.length >= 2, t: Math.max(0, Math.min(GB_CAP, Math.round(+o.t) || 0)), u: +o.u || 0, clr: o.clr ? 1 : 0 });
+      return;
+    }
+  } catch (_) { /* ignore */ }
+  GB.prof.id = rhex(6); gbSave();
+}
+function gbSave() { try { localStorage.setItem(GB_KEY, JSON.stringify(GB.prof)); } catch (_) { /* ignore */ } }
+const gbRec = () => { const P = GB.prof; return JSON.stringify({ n: P.name, t: P.t, u: P.u }); };
+
+/* called from addPoints() for every point change, in every game and every mode */
+function gbAdd(p) {
+  p = Math.round(+p); if (!p || !isFinite(p)) return;
+  const P = GB.prof; P.t = Math.max(0, Math.min(GB_CAP, P.t + p)); P.u = Date.now();
+  if (!GB.saveT) GB.saveT = setTimeout(() => { GB.saveT = 0; gbSave(); }, 1500);
+  if (P.joined) gbSchedule(15000);
+}
+
+/* ------------------------------------------------------------ broker links */
+const gbLk = i => GB.links[i] || (GB.links[i] = { mq: null, map: new Map(), next: null, healT: 0 });
+function gbMq(i) {
+  const lk = gbLk(i); if (lk.mq) return lk.mq;
+  const mq = lk.mq = new MQ(RELAY_BROKERS[i].url);
+  mq.onUp = () => { gbExpect(i, mq); gbDraw(); };
+  mq.onDown = () => gbDraw();
+  return mq;
+}
+function gbExpect(i, mq) {                                   // after (re)connecting: collect the stored board for a moment, then compare
+  const lk = gbLk(i); lk.next = new Map(); clearTimeout(lk.healT);
+  lk.healT = setTimeout(() => gbSettle(i, mq), 2300);
+}
+function gbSettle(i, mq) {
+  const lk = gbLk(i); if (lk.mq !== mq || !mq.up) return;
+  if (!mq.subs.has(GB_ALL)) { lk.next = null; return; }     // nobody is watching the board right now
+  if (lk.next) { lk.map = lk.next; lk.next = null; }        // forget entries that are no longer stored (removed players)
+  {
+    GB.loaded = true;
+    const P = GB.prof, topic = GB_TOPIC + P.id;
+    if (P.joined) { const e = lk.map.get(P.id); if (!e || e.t < P.t || e.n !== P.name) mq.publish(topic, gbRec(), true); }   // this broker lost (or never got) my record: send it again
+    else if (P.clr && lk.map.has(P.id)) mq.publish(topic, new Uint8Array(0), true);                                      // I left the ranking: make sure the record is gone
+  }
+  gbDraw();
+}
+function gbIn(i, pl, topic) {
+  const id = String(topic || '').slice(GB_TOPIC.length); if (!gbIdOk(id)) return;
+  const lk = gbLk(i);
+  if (!pl) { lk.map.delete(id); if (lk.next) lk.next.delete(id); gbDraw(); return; }
+  let o; try { o = JSON.parse(pl); } catch (_) { return; }
+  const e = gbSane(o); if (!e) return;
+  if (lk.map.size >= GB_MAX && !lk.map.has(id)) return;
+  lk.map.set(id, e); if (lk.next) lk.next.set(id, e);
+  gbDraw();
+}
+function gbWatch(on) {
+  if (on === GB.watching) return; GB.watching = on; clearTimeout(GB.idleT);
+  if (on) GB.watchSince = Date.now();
+  for (let i = 0; i < RELAY_BROKERS.length; i++) {
+    if (on) {
+      const mq = gbMq(i); mq.sub(GB_ALL, (pl, ret, topic) => gbIn(i, pl, topic));
+      if (mq.up) gbExpect(i, mq); else mq.connect(8000);
+    } else { const lk = GB.links[i]; if (lk && lk.mq) lk.mq.unsub(GB_ALL); }
+  }
+  if (!on) gbIdleSoon();
+}
+function gbIdleSoon() {                                      // close the sockets a little after the last use
+  clearTimeout(GB.idleT);
+  GB.idleT = setTimeout(() => {
+    if (GB.watching) return;
+    if (GB.busy > 0 || GB.pushT) { gbIdleSoon(); return; }
+    GB.links.forEach(lk => { if (lk && lk.mq) { lk.mq.stop(); lk.mq = null; clearTimeout(lk.healT); } });
+  }, 16000);
+}
+async function gbEnsure(i) { const mq = gbMq(i); return (mq.up || await mq.connect(7000)) ? mq : null; }
+
+/* ------------------------------------------------------------ publishing my record */
+function gbSchedule(ms) { if (GB.pushT) return; GB.pushT = setTimeout(() => { GB.pushT = 0; gbPublishAll(); }, ms || 15000); }
+async function gbPublishAll(clear) {
+  const P = GB.prof; clearTimeout(GB.pushT); GB.pushT = 0;
+  if (!P.joined && !clear) return 0;
+  const topic = GB_TOPIC + P.id; let okN = 0; GB.busy++;
+  try {
+    await Promise.all(RELAY_BROKERS.map(async (b, i) => {
+      const mq = await gbEnsure(i); if (!mq) return;
+      if (clear) { if (mq.publish(topic, new Uint8Array(0), true)) okN++; }
+      else if (mq.publish(topic, gbRec(), true)) okN++;
+    }));
+  } finally { GB.busy--; }
+  if (okN) GB.lastOk = Date.now();
+  if (clear) { if (okN === RELAY_BROKERS.length) { P.clr = 0; gbSave(); } else gbSchedule(30000); }
+  else if (!okN && P.joined) gbSchedule(30000);              // nobody reachable: try again later (the points stay saved on this phone)
+  gbIdleSoon(); return okN;
+}
+function gbQuickPush() {                                     // page is going away: use sockets that are already open
+  gbSave(); const P = GB.prof; if (!P.joined) return;
+  GB.links.forEach(lk => { if (lk && lk.mq && lk.mq.up) lk.mq.publish(GB_TOPIC + P.id, gbRec(), true); });
+}
+window.addEventListener('pagehide', gbQuickPush);
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') gbQuickPush(); else gbTick(); });
+
+/* ------------------------------------------------------------ the merged board */
+function gbMerged() {
+  const m = new Map();
+  GB.links.forEach(lk => { if (lk) lk.map.forEach((e, id) => { const c = m.get(id); if (!c || e.t > c.t || (e.t === c.t && e.u > c.u)) m.set(id, e); }); });
+  const P = GB.prof;
+  if (P.joined) { const c = m.get(P.id); if (!c || P.t >= c.t) m.set(P.id, { n: P.name, t: P.t, u: P.u }); }
+  else m.delete(P.id);
+  const arr = []; m.forEach((e, id) => arr.push({ id, n: e.n, t: e.t, u: e.u }));
+  arr.sort((a, b) => b.t - a.t || a.u - b.u || (a.id < b.id ? -1 : 1));
+  arr.forEach((e, i) => { e.rank = i + 1; });
+  return arr;
+}
+const gbUp = () => GB.links.some(lk => lk && lk.mq && lk.mq.up);
+
+/* ------------------------------------------------------------ lobby card */
+const gbLobbyVisible = () => { const e = $('#lobbyView'); return !!e && !e.classList.contains('hidden'); };
+const gbNeed = () => Date.now() >= GB.napUntil && ((gbLobbyVisible() && document.visibilityState === 'visible') || Date.now() < GB.needUntil);
+function gbPeek(ms) { GB.needUntil = Math.max(GB.needUntil, Date.now() + ms); gbTick(); }
+function gbTick() {
+  if (GB.watching && !gbUp() && Date.now() - GB.watchSince > 60000) {      // still offline after a minute: stop retrying for a while (saves battery and data)
+    GB.napUntil = Date.now() + 90000; gbWatch(false); GB.links.forEach(lk => { if (lk && lk.mq) { lk.mq.stop(); lk.mq = null; clearTimeout(lk.healT); } });
+  }
+  gbWatch(gbNeed()); gbRender();
+}
+function gbDraw() { if (GB.rendT) return; GB.rendT = setTimeout(() => { GB.rendT = 0; gbRender(); }, 250); }
+function gbSet(sel, html) { if (GB.sig[sel] === html) return; GB.sig[sel] = html; const e = $(sel); if (e) e.innerHTML = html; }
+function gbRowsHTML(arr, me, limit, none) {
+  const P = GB.prof;
+  const row = e => `<div class="prow gbrow ${e.id === P.id ? 'me' : ''} ${e.rank <= 3 ? 'top r' + e.rank : ''}"><span class="rk">#${e.rank}</span><span class="nm">${esc(e.n)}</span><span class="lv" title="${esc(LEVELS[lvIndex(e.t)].n)}">Lv ${lvIndex(e.t) + 1}</span><span class="pt tnum">${e.t}</span><span class="small muted gbpts">pts</span></div>`;
+  let h = arr.slice(0, limit).map(row).join('');
+  if (me && me.rank > limit) h += '<div class="gbgap">&middot;&middot;&middot;</div>' + row(me);
+  return h || '<p class="sub">' + none + '</p>';
+}
+function gbLineHTML() { return gbLineBase() + pgEndExtra(); }
+function gbLineBase() {
+  const P = GB.prof;
+  if (!P.joined) return `<b>Global ranking</b> &middot; You have ${P.t} point${P.t === 1 ? '' : 's'} waiting. Join the ranking from the lobby to put them on the leaderboard.`;
+  const arr = gbMerged(), me = arr.find(e => e.id === P.id);
+  if (me && GB.loaded) return `<b>Global ranking</b> &middot; You are <b>#${me.rank}</b> of ${arr.length} &middot; ${P.t} points in total`;
+  return `<b>Global ranking</b> &middot; ${P.t} points in total &middot; updating the leaderboard...`;
+}
+function gbEndLine(sel) {                                    // a line on the final result screens
+  const e = $(sel); if (!e) return;
+  const now = Date.now();
+  if (now - GB.endAt > 20000) { GB.endAt = now; if (GB.prof.joined) gbPublishAll(); gbPeek(5500); }
+  GB.endSel = sel; const h = gbLineHTML(); if (e.innerHTML !== h) e.innerHTML = h; e.classList.remove('hidden');
+}
+function gbRender() {
+  if (GB.endSel) { const e = $(GB.endSel); if (e && !e.classList.contains('hidden')) { const h = gbLineHTML(); if (e.innerHTML !== h) e.innerHTML = h; } }
+  if (!gbLobbyVisible() || !$('#gbCard')) return;
+  const P = GB.prof, arr = gbMerged(), n = arr.length, me = P.joined ? arr.find(e => e.id === P.id) : null, up = gbUp();
+  if (GB.loaded) pgTop3(me, n);
+  const st = $('#gbStatus');
+  if (st) {
+    const off = !up && ((GB.watching && Date.now() - GB.watchSince > 10000) || Date.now() < GB.napUntil);
+    const txt = up ? 'Live &middot; ' + n + ' player' + (n === 1 ? '' : 's') : (off ? 'Offline (tap to retry)' : 'Connecting...');
+    const cls = 'chip ' + (up ? 'chip-green' : (off ? 'chip-red' : ''));
+    if (GB.sig.st !== txt + cls) { GB.sig.st = txt + cls; st.innerHTML = txt; st.className = cls; }
+  }
+  setText('#gbTitle', P.joined ? (me && GB.loaded ? 'You are #' + me.rank + ' of ' + n : 'Your global ranking') : 'Rank against every player');
+  setText('#gbSub', P.joined ? P.t + ' point' + (P.t === 1 ? '' : 's') + ' in total. Everything you play counts, in a live room or not.'
+    : P.t > 0 ? 'You already have ' + P.t + ' point' + (P.t === 1 ? '' : 's') + ' on this phone. Choose a nickname to put them on the leaderboard.'
+      : 'Every point you earn, alone or in a live room, adds up here. Choose a nickname to join.');
+  const form = !P.joined || GB.editing;
+  $('#gbForm').classList.toggle('hidden', !form); $('#gbPrivacy').classList.toggle('hidden', !form);
+  $('#gbCancel').classList.toggle('hidden', !(P.joined && GB.editing));
+  setText('#gbJoin', P.joined ? 'Save nickname' : 'Join the ranking');
+  const inp = $('#gbName'); if (!P.joined && !inp.value && document.activeElement !== inp) inp.value = savedName();
+  $('#gbEdit').classList.toggle('hidden', !P.joined || GB.editing); $('#gbLeave').classList.toggle('hidden', !P.joined);
+  setText('#gbMore', GB.more ? 'Show top 5' : 'Show top 25'); $('#gbMore').classList.toggle('hidden', n <= 5);
+  const dead = !up && ((GB.watching && Date.now() - GB.watchSince > 10000) || Date.now() < GB.napUntil);
+  gbSet('#gbList', gbRowsHTML(arr, me, GB.more ? 25 : 5, up ? 'No players yet. Be the first to join!' : dead ? 'The leaderboard cannot be reached right now.' : 'Loading the leaderboard...'));
+  setText('#gbNote', up ? 'Updates live. Your points are saved on this phone.' : ((GB.watching && Date.now() - GB.watchSince > 10000) || Date.now() < GB.napUntil ? 'No connection to the ranking right now. Your points are saved on this phone and will be sent when you are back online.' : 'Loading the leaderboard...'));
+}
+function gbSubmit() {
+  const name = gbName($('#gbName').value), err = $('#gbErr');
+  if (name.length < 2) { err.textContent = 'Please type a nickname with at least 2 characters.'; err.classList.remove('hidden'); return; }
+  err.classList.add('hidden');
+  const P = GB.prof; P.name = name; P.joined = true; P.clr = 0; if (!P.u) P.u = Date.now(); GB.editing = false; gbSave();
+  Sound.play('click'); gbPublishAll(); gbTick();
+}
+$('#gbStatus').addEventListener('click', () => { if (!gbUp()) { GB.napUntil = 0; if (GB.watching) { gbWatch(false); GB.links.forEach(lk => { if (lk && lk.mq) { lk.mq.stop(); lk.mq = null; } }); } gbTick(); } });
+$('#gbJoin').addEventListener('click', gbSubmit);
+$('#gbName').addEventListener('keydown', e => { if (e.key === 'Enter') gbSubmit(); });
+$('#gbEdit').addEventListener('click', () => { GB.editing = true; const i = $('#gbName'); i.value = GB.prof.name; gbRender(); setTimeout(() => { try { i.focus(); i.select(); } catch (_) { /* ignore */ } }, 30); });
+$('#gbCancel').addEventListener('click', () => { GB.editing = false; $('#gbErr').classList.add('hidden'); gbRender(); });
+$('#gbMore').addEventListener('click', () => { GB.more = !GB.more; gbRender(); });
+$('#gbLeave').addEventListener('click', () => confirmBox('Leave the global ranking?', 'Your nickname and points will be removed from the public leaderboard. The points stay saved on this phone, so you can join again later.', 'Leave ranking', () => {
+  const P = GB.prof; P.joined = false; P.clr = 1; GB.editing = false; gbSave(); GB.links.forEach(lk => { if (lk) { lk.map.delete(P.id); if (lk.next) lk.next.delete(P.id); } });
+  gbPublishAll(true); gbTick();
+}));
+
+function gbInit() {
+  gbLoad();
+  $('#gbName').value = GB.prof.name || savedName();
+  setInterval(gbTick, 2000);
+  if (GB.prof.joined || GB.prof.clr) gbPeek(6500); else gbTick();       // reconnect so a broker that lost my record gets it again
+}
+
+/* =====================================================================
+   PROGRESS - levels (titles), badges and lifetime study statistics.
+   Everything is stored on this phone (localStorage 'kin2-prog'); the level is worked out
+   from the lifetime points of the global ranking profile, so it needs no extra network data.
+   ===================================================================== */
+const PG_KEY = 'kin2-prog';
+const LEVELS = [
+  { n: 'Bone Rookie', at: 0 }, { n: 'Osteoblast Apprentice', at: 250 }, { n: 'Osteocyte Scholar', at: 750 }, { n: 'Osteon Engineer', at: 1500 },
+  { n: 'Trabecular Strategist', at: 3000 }, { n: 'Cortical Champion', at: 5000 }, { n: 'Anatomist', at: 8000 }, { n: 'Apex Bone Architect', at: 12000 }
+];
+const lvIndex = pts => { let i = 0; LEVELS.forEach((l, k) => { if (pts >= l.at) i = k; }); return i; };
+const BADGE_SVG = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+const topicC = (d, t) => (d.topics[t] || { c: 0 }).c;
+const BADGES = [
+  { id: 'first', name: 'First Answer', desc: 'Give your first correct answer.', p: 'M5 12.5l4.5 4.5L19 7.5', ok: d => d.cor >= 1 },
+  { id: 'streak5', name: 'Hot Streak', desc: 'Get 5 correct answers in a row.', p: 'M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.2 2-4.2.2 1.3.8 2 1.6 2.2C10.3 8.5 10.5 5.5 12 3z', ok: d => d.best >= 5, prog: d => [Math.min(d.best, 5), 5] },
+  { id: 'streak10', name: 'Unstoppable', desc: 'Get 10 correct answers in a row.', p: 'M13 2L5 13.5h6L10 22l9-12h-6.5L13 2z', ok: d => d.best >= 10, prog: d => [Math.min(d.best, 10), 10] },
+  { id: 'cent', name: 'Century', desc: 'Give 100 correct answers.', p: 'M4 20h16M7 20V12M12 20V5M17 20V9', ok: d => d.cor >= 100, prog: d => [Math.min(d.cor, 100), 100] },
+  { id: 'perfect', name: 'Perfect Round', desc: 'Finish a round with at least 5 correct answers and no mistakes.', p: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 11.5a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1z', ok: d => d.perfect >= 1 },
+  { id: 'explorer', name: 'Lab Explorer', desc: 'Finish a round in all six games.', p: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM15.5 8.5l-2 5-5 2 2-5z', ok: d => GKEYS.every(k => d.games[k]), prog: d => [GKEYS.filter(k => d.games[k]).length, GKEYS.length] },
+  { id: 'cells', name: 'Cell Specialist', desc: 'Give 10 correct answers about bone cells.', p: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM10 10a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5zM16 8.5a1 1 0 1 0 0 2 1 1 0 0 0 0-2z', ok: d => topicC(d, 'Bone cells') >= 10, prog: d => [Math.min(topicC(d, 'Bone cells'), 10), 10] },
+  { id: 'study', name: 'Study Buddy', desc: 'Finish a practice session.', p: 'M4 5.5A1.5 1.5 0 0 1 5.5 4H12v16H5.5A1.5 1.5 0 0 1 4 18.5v-13zM12 4h6.5A1.5 1.5 0 0 1 20 5.5v13a1.5 1.5 0 0 1-1.5 1.5H12', ok: d => d.prac >= 1 },
+  { id: 'regular', name: 'Regular', desc: 'Answer questions on 3 different days.', p: 'M5 5h14a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM4 10h16M8 3v4M16 3v4', ok: d => d.days.length >= 3, prog: d => [Math.min(d.days.length, 3), 3] },
+  { id: 'team', name: 'Team Player', desc: 'Finish a live room match.', p: 'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3.3 2.7-6 6-6s6 2.7 6 6M17 11a2.5 2.5 0 1 0 0-5M17.5 14.2c2.3.5 3.5 2.4 3.5 5.8', ok: d => d.liveDone >= 1 },
+  { id: 'top3', name: 'Top 3', desc: 'Reach the top 3 of the global ranking.', p: 'M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8M10 17h4', ok: d => d.top3 >= 1 },
+  { id: 'sharer', name: 'Show Off', desc: 'Share or save your result card.', p: 'M18 8a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM18 22a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM8.6 13.5l6.8 4M15.4 6.5l-6.8 4', ok: d => d.shared >= 1 }
+];
+const PG = { d: null, fresh: [], lvUp: '', saveT: 0, last: null, seenT: 0, marked: false };
+const pgBlank = () => ({ v: 1, ans: 0, cor: 0, best: 0, matches: 0, liveDone: 0, shared: 0, top3: 0, prac: 0, perfect: 0, days: [], games: {}, topics: {}, miss: {}, pseen: [], badges: {}, seenAt: 0, lv: -1, done: '' });
+function pgLoad() {
+  try { const o = JSON.parse(localStorage.getItem(PG_KEY) || 'null'); if (o && o.v === 1) { PG.d = Object.assign(pgBlank(), o); return; } } catch (_) { /* ignore */ }
+  PG.d = pgBlank();
+}
+function pgSave() { try { localStorage.setItem(PG_KEY, JSON.stringify(PG.d)); } catch (_) { /* ignore */ } }
+function pgSaveSoon() { if (!PG.saveT) PG.saveT = setTimeout(() => { PG.saveT = 0; pgSave(); }, 1200); }
+const pgDay = () => { const n = new Date(); return n.getFullYear() + '-' + (n.getMonth() + 1) + '-' + n.getDate(); };
+const pgPts = () => GB.prof.t;
+const pgLevel = () => lvIndex(pgPts());
+
+/* run after every event: unlock badges, notice level-ups */
+function pgCheck() {
+  const d = PG.d; if (!d) return;
+  BADGES.forEach(b => { if (!d.badges[b.id] && b.ok(d)) { d.badges[b.id] = Date.now(); PG.fresh.push(b.id); } });
+  const lv = pgLevel();
+  if (d.lv < 0) d.lv = lv; else if (lv > d.lv) { d.lv = lv; PG.lvUp = LEVELS[lv].n; }
+  pgSaveSoon();
+}
+
+/* ------------------------------------------------------------ events (called from the game code) */
+function pgAnswer(q, ok, streak) {
+  const d = PG.d; if (!d || !q) return;
+  d.ans++; if (ok) d.cor++; d.best = Math.max(d.best, streak | 0);
+  const tp = d.topics[q.t] = d.topics[q.t] || { a: 0, c: 0 }; tp.a++; if (ok) tp.c++;
+  if (ok) { if (d.miss[q.id]) { d.miss[q.id]--; if (d.miss[q.id] <= 0) delete d.miss[q.id]; } } else d.miss[q.id] = Math.min(5, (d.miss[q.id] || 0) + 1);
+  const day = pgDay(); if (!d.days.includes(day)) { d.days.push(day); if (d.days.length > 30) d.days.shift(); }
+  pgCheck();
+}
+function pgRound(game, R) {                                // a round of one of the six games has ended
+  const d = PG.d; if (!d) return;
+  d.games[game] = 1; if (R && R.right >= 5 && R.wrong === 0) d.perfect++;
+  pgCheck();
+}
+function pgMatchDone(key, live) {                          // a whole match (solo podium or live room) has ended
+  const d = PG.d; if (!d || d.done === key) return;
+  d.done = key; d.matches++; if (live) d.liveDone++;
+  pgCheck(); pgSave();
+}
+function pgFlag(name) { const d = PG.d; if (!d) return; d[name] = (d[name] || 0) + 1; pgCheck(); pgSaveSoon(); }
+function pgTop3(me, n) { if (PG.d && me && me.rank <= 3 && n >= 3 && !PG.d.top3) pgFlag('top3'); }
+
+function pgLastLive(B) {                                   // remembers the final table of a live match for the share card
+  if (!B) return;
+  const rows = B.teams.slice(0, 3).map(t => ({ rank: t.rank, name: t.name, score: t.score, mine: !!(B.myTeam && t.id === B.myTeam.id) }));
+  if (B.myTeam && B.myTeam.rank > 3) rows.push({ rank: B.myTeam.rank, name: B.myTeam.name, score: B.myTeam.score, mine: true });
+  PG.last = { kind: 'live', rows, me: B.me ? B.me.name : '' };
+}
+
+/* ------------------------------------------------------------ weakest topic (from lifetime answers) */
+function pgWeakest() {
+  const d = PG.d; if (!d) return null;
+  const list = Object.keys(d.topics).filter(k => d.topics[k].a >= 3).map(k => ({ k, a: d.topics[k].a, p: Math.round(100 * d.topics[k].c / d.topics[k].a) })).sort((x, y) => x.p - y.p || y.a - x.a);
+  return list.length && list[0].p < 80 ? list[0] : null;
+}
+
+/* ------------------------------------------------------------ text shown on the result screens */
+function pgEndExtra() {
+  let h = '';
+  const lv = pgLevel(); h += `<br>${esc(LEVELS[lv].n)} &middot; Level ${lv + 1}`;
+  if (PG.lvUp) h += ` &middot; <b>Level up!</b>`;
+  const nb = PG.fresh.map(id => BADGES.find(b => b.id === id)).filter(Boolean);
+  if (nb.length) h += `<br><b>New badge${nb.length > 1 ? 's' : ''}:</b> ${nb.map(b => esc(b.name)).join(', ')}`;
+  return h;
+}
+
+/* ------------------------------------------------------------ lobby card */
+const pgFmt = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+function pgRender() {
+  const d = PG.d; if (!d || !$('#pgCard') || !gbLobbyVisible()) return;
+  const pts = pgPts(), lv = pgLevel(), cur = LEVELS[lv], nxt = LEVELS[lv + 1];
+  setText('#pgTitle', cur.n); setText('#pgLv', 'Level ' + (lv + 1) + ' of ' + LEVELS.length);
+  setText('#pgSub', pgFmt(pts) + ' point' + (pts === 1 ? '' : 's') + ' in total on this phone.');
+  const pct = nxt ? Math.round(100 * (pts - cur.at) / (nxt.at - cur.at)) : 100;
+  const bar = $('#pgBar'); if (bar && bar.style.width !== pct + '%') bar.style.width = pct + '%';
+  setText('#pgNext', nxt ? pgFmt(nxt.at - pts) + ' more points to become ' + nxt.n : 'Top level reached. You are an Apex Bone Architect!');
+  const got = BADGES.filter(b => d.badges[b.id]).length;
+  setText('#pgCount', got + ' of ' + BADGES.length + ' unlocked');
+  gbSet('#pgBadges', BADGES.map(b => {
+    const t = d.badges[b.id], isNew = t && t > d.seenAt;
+    return `<button type="button" class="bdg ${t ? 'on' : 'off'}" data-b="${b.id}" aria-label="${esc(b.name)}${t ? '' : ' (locked)'}">${isNew ? '<em>NEW</em>' : ''}<span class="bi">${BADGE_SVG(b.p)}</span><span class="bn">${esc(b.name)}</span></button>`;
+  }).join(''));
+  const wk = pgWeakest();
+  gbSet('#pgWeak', wk ? `Weakest topic: <b>${esc(wk.k)}</b> (${wk.p}% correct from ${wk.a} answers). The practice session focuses on it.`
+    : d.ans >= 5 ? 'No weak topic right now. Practice will mix all topics and repeat the questions you missed.' : 'Play a match first so I can find your weak topics, or start a mixed practice now.');
+  if (!PG.seenT) { PG.seenT = Date.now(); PG.marked = false; }       // the badges count as seen after the card has been on screen for a few seconds
+  else if (!PG.marked && Date.now() - PG.seenT > 4500 && document.visibilityState === 'visible') { PG.marked = true; d.seenAt = Date.now(); PG.fresh = []; PG.lvUp = ''; pgSaveSoon(); }
+}
+$('#pgBadges').addEventListener('click', e => {
+  const b = e.target.closest('.bdg'); if (!b) return; const bd = BADGES.find(x => x.id === b.dataset.b), d = PG.d; if (!bd || !d) return;
+  const got = d.badges[bd.id], pr = bd.prog ? bd.prog(d) : null; Sound.play('click');
+  setText('#pgInfo', got ? `${bd.name}: ${bd.desc} Unlocked on ${new Date(got).toLocaleDateString()}.` : `${bd.name} (locked): ${bd.desc}${pr ? ' Progress ' + pr[0] + ' of ' + pr[1] + '.' : ''}`);
+});
+$('#pgShare').addEventListener('click', () => shOpen());
+$('#pgPractice').addEventListener('click', () => prStart());
+
+function pgInit() {
+  pgLoad(); pgCheck(); pgSave();
+  setInterval(() => { if (gbLobbyVisible()) pgRender(); else PG.seenT = 0; }, 1500);
+  window.addEventListener('pagehide', pgSave);
+  pgRender();
+}
+
+/* =====================================================================
+   PRACTICE MODE - a relaxed 10-question study session built from the same course question bank.
+   Questions come mostly from the weakest topic and from questions that were missed before.
+   No timer, no team, no ranking points: the explanations are the point.
+   ===================================================================== */
+const PR = { on: false, qs: [], i: 0, ok: 0, miss: [], focus: '', cur: null, locked: false, streak: 0, before: [] };
+function prPick(n, focus) {
+  const d = PG.d, rec = new Set(d.pseen);
+  const wt = q => {
+    const tp = d.topics[q.t], acc = tp && tp.a >= 2 ? tp.c / tp.a : null;
+    let w = 1 + (acc === null ? 1.5 : 4 * (1 - acc)); if (d.miss[q.id]) w += 3; if (rec.has(q.id)) w *= 0.25; return w;
+  };
+  const take = (pool, k, out) => {
+    pool = pool.filter(q => !out.includes(q));
+    while (k-- > 0 && pool.length) {
+      const ws = pool.map(wt), sum = ws.reduce((a, b) => a + b, 0); let r = Math.random() * sum, i = 0;
+      for (; i < pool.length - 1; i++) { r -= ws[i]; if (r <= 0) break; }
+      out.push(pool[i]); pool.splice(i, 1);
+    }
+  };
+  const out = [];
+  if (focus) take(QB.filter(q => q.t === focus), 7, out);
+  take(QB.slice(), n - out.length, out);
+  return shuffle(out);
+}
+function prStart() {
+  const d = PG.d; if (!d) return;
+  const wk = pgWeakest(); PR.focus = wk ? wk.k : ''; PR.qs = prPick(10, PR.focus);
+  Object.assign(PR, { on: true, i: 0, ok: 0, miss: [], streak: 0, before: Object.keys(d.badges) });
+  $('#prQ').classList.remove('hidden'); $('#prRes').classList.add('hidden'); $('#prModal').classList.remove('hidden');
+  Sound.play('click'); prShow();
+}
+function prShow() {
+  const q = PR.qs[PR.i], m = mcq(q, 4); PR.cur = { q, opts: m.opts, ci: m.ci }; PR.locked = false;
+  setText('#prNum', 'Question ' + (PR.i + 1) + ' of ' + PR.qs.length); setText('#prTopic', q.t);
+  $('#prBar').style.width = Math.round(100 * PR.i / PR.qs.length) + '%';
+  setText('#prFocus', PR.focus ? 'Focus: ' + PR.focus + ' (your weakest topic), plus mixed questions you missed before.' : 'Mixed practice: weaker topics and questions you missed before come first.');
+  setText('#prPrompt', q.q);
+  $('#prOpts').innerHTML = m.opts.map((o, i) => `<button type="button" class="opt" data-i="${i}"><span class="k">${'ABCD'[i]}</span><span>${esc(o)}</span></button>`).join('');
+  $('#prFb').classList.add('hidden'); $('#prNext').classList.add('hidden');
+  const box = $('#prModal .sheet'); if (box) box.scrollTop = 0;
+}
+function prAnswer(i) {
+  if (!PR.on || PR.locked || !PR.cur) return; PR.locked = true;
+  const c = PR.cur, ok = i === c.ci;
+  PR.streak = ok ? PR.streak + 1 : 0; if (ok) PR.ok++; else PR.miss.push(c.q);
+  pgAnswer(c.q, ok, PR.streak);
+  $$('#prOpts .opt').forEach((b, k) => { b.disabled = true; if (k === c.ci) b.classList.add('right'); else if (k === i) b.classList.add('wrong'); else b.classList.add('fade'); });
+  const fb = $('#prFb'); fb.classList.remove('hidden', 'ok', 'bad'); fb.classList.add(ok ? 'ok' : 'bad');
+  setText('#prFbHead', ok ? 'Correct!' : 'Not quite'); setText('#prFbBody', (ok ? '' : 'Right answer: ' + c.opts[c.ci] + '. ') + c.q.e);
+  Sound.play(ok ? 'good' : 'bad');
+  const nx = $('#prNext'); nx.textContent = PR.i + 1 >= PR.qs.length ? 'See results' : 'Next question \u2192'; nx.classList.remove('hidden');
+  setTimeout(() => { try { nx.focus(); } catch (_) { /* ignore */ } }, 30);
+}
+function prNext() {
+  if (!PR.on || !PR.locked) return;
+  if (PR.i + 1 >= PR.qs.length) prFinish(); else { PR.i++; prShow(); }
+}
+function prFinish() {
+  const d = PG.d, n = PR.qs.length;
+  d.prac++; d.pseen = d.pseen.concat(PR.qs.map(q => q.id)).slice(-40); pgCheck(); pgSave();
+  $('#prQ').classList.add('hidden'); $('#prRes').classList.remove('hidden');
+  const r = PR.ok / n; Sound.play(r >= 0.6 ? 'win' : 'lose');
+  setText('#prScore', PR.ok + ' of ' + n + ' correct');
+  const tp = PR.focus && d.topics[PR.focus] ? Math.round(100 * d.topics[PR.focus].c / d.topics[PR.focus].a) : null;
+  setText('#prMsg', (r >= 0.9 ? 'Excellent work! ' : r >= 0.6 ? 'Good work. ' : 'Keep going, this is how it sticks. ') + (tp !== null ? PR.focus + ' is now at ' + tp + '% correct overall. ' : '') + (PR.miss.length ? 'Read the explanations below, then practice again.' : 'No mistakes this time.'));
+  const nb = Object.keys(d.badges).filter(id => !PR.before.includes(id)).map(id => BADGES.find(b => b.id === id)).filter(Boolean), ne = $('#prNew');
+  ne.classList.toggle('hidden', !nb.length); if (nb.length) ne.innerHTML = '<b>New badge' + (nb.length > 1 ? 's' : '') + ':</b> ' + nb.map(b => esc(b.name)).join(', ');
+  $('#prMiss').innerHTML = PR.miss.length ? '<h3 class="h3" style="margin:6px 0">To review</h3>' + PR.miss.map(m => `<div class="revitem"><span class="tp">${esc(m.t)}</span><br><b>${esc(m.q)}</b><br><span class="ans">Answer: ${esc(m.o[0])}</span><br>${esc(m.e)}</div>`).join('') : '';
+  const box = $('#prModal .sheet'); if (box) box.scrollTop = 0;
+}
+function prClose() { PR.on = false; $('#prModal').classList.add('hidden'); pgRender(); }
+$('#prOpts').addEventListener('click', e => { const b = e.target.closest('.opt'); if (b && !b.disabled) prAnswer(+b.dataset.i); });
+$('#prNext').addEventListener('click', prNext);
+$('#prQuit').addEventListener('click', prClose);
+$('#prClose').addEventListener('click', prClose);
+$('#prAgain').addEventListener('click', prStart);
+$('#endPractice').addEventListener('click', prStart);
+window.addEventListener('keydown', e => {                       // capture phase: nothing behind the practice window may react to keys
+  if (!PR.on || $('#prModal').classList.contains('hidden')) return;
+  if (e.key === 'Escape') { e.preventDefault(); e.stopImmediatePropagation(); if (!$('#prRes').classList.contains('hidden')) prClose(); return; }
+  const k = e.key.toLowerCase();
+  if ($('#prRes').classList.contains('hidden') && !PR.locked && k.length === 1 && PR.cur) {
+    const idx = '1234'.indexOf(k) >= 0 ? '1234'.indexOf(k) : 'abcd'.indexOf(k);
+    if (idx >= 0 && idx < PR.cur.opts.length) { e.preventDefault(); e.stopImmediatePropagation(); prAnswer(idx); }
+  }
+}, true);
+
+/* =====================================================================
+   SHARE CARD - a picture of the player's level, points, rank and last match that can be
+   sent on WhatsApp (Web Share with a file) or saved. Drawn on a canvas, nothing leaves the phone
+   until the player taps Share.
+   ===================================================================== */
+const SH = { url: '', file: null, blob: null, text: '', busy: false };
+const SH_FALLBACK_LINK = 'https://ahmed01111501262-ux.github.io/bone-lab/';
+const shLink = () => (/^https?:$/.test(location.protocol) && location.hostname !== 'localhost' && location.hostname !== '127.0.0.1') ? location.href.split(/[?#]/)[0] : SH_FALLBACK_LINK;
+const BONE_PATH = 'M18.5 3a3.5 3.5 0 0 0-3.16 5.01l-7.33 7.33A3.5 3.5 0 1 0 5.5 21a3.48 3.48 0 0 0 2.51-1.08A3.48 3.48 0 0 0 10.5 21a3.5 3.5 0 0 0 3.16-5.01l7.33-7.33A3.5 3.5 0 1 0 18.5 3z';
+
+/* what the card shows */
+function shData() {
+  const d = PG.d, P = GB.prof, pts = pgPts(), lv = pgLevel();
+  const arr = P.joined ? gbMerged() : [], me = P.joined ? arr.find(e => e.id === P.id) : null;
+  const name = (P.joined ? P.name : '') || (PG.last && PG.last.me) || savedName() || 'Bone Lab player';
+  return {
+    name, pts, lv, title: LEVELS[lv].n, next: LEVELS[lv + 1] || null, from: LEVELS[lv].at,
+    rank: me && GB.loaded ? { r: me.rank, n: arr.length } : null,
+    acc: d.ans ? Math.round(100 * d.cor / d.ans) : null, best: d.best, matches: d.matches,
+    badges: BADGES.map(b => ({ b, on: !!d.badges[b.id] })), last: PG.last
+  };
+}
+
+/* drawing helpers */
+function shRR(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
+function shTxt(g, s, x, y, size, weight, color, align, maxW) {
+  g.font = weight + ' ' + size + 'px ' + FONT; g.fillStyle = color; g.textAlign = align || 'left'; g.textBaseline = 'alphabetic';
+  s = String(s); if (maxW) { while (g.measureText(s).width > maxW && size > 14) { size -= 2; g.font = weight + ' ' + size + 'px ' + FONT; } if (g.measureText(s).width > maxW) { while (s.length > 2 && g.measureText(s + '...').width > maxW) s = s.slice(0, -1); s += '...'; } }
+  g.fillText(s, x, y);
+}
+function shMedal(g, b, cx, cy, size, on) {
+  g.save(); g.globalAlpha = on ? 1 : 0.32;
+  g.beginPath(); g.arc(cx, cy, size / 2, 0, Math.PI * 2); g.fillStyle = on ? C.o100 : '#E2E8F0'; g.fill(); g.lineWidth = Math.max(2, size / 16); g.strokeStyle = on ? C.o500 : '#94A3B8'; g.stroke();
+  const s = size * 0.58; g.translate(cx - s / 2, cy - s / 2); g.scale(s / 24, s / 24); g.lineWidth = 1.9; g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = on ? C.o700 : '#64748B'; g.stroke(new Path2D(b.p));
+  g.restore();
+}
+function shDraw(D) {
+  const W = 1080, H = 1350, cvs = document.createElement('canvas'); cvs.width = W; cvs.height = H; const g = cvs.getContext('2d');
+  g.fillStyle = C.o50; g.fillRect(0, 0, W, H);
+  g.fillStyle = 'rgba(234,88,12,.06)'; for (let i = 0; i < 9; i++) { g.beginPath(); g.arc(120 + i * 120, 330 + (i % 3) * 20, 70 + (i % 4) * 14, 0, Math.PI * 2); g.fill(); }
+  /* header */
+  const hg = g.createLinearGradient(0, 0, W, 260); hg.addColorStop(0, C.o800); hg.addColorStop(0.55, C.o600); hg.addColorStop(1, C.o400);
+  g.fillStyle = hg; g.fillRect(0, 0, W, 260);
+  g.fillStyle = 'rgba(255,255,255,.10)'; g.beginPath(); g.arc(960, 40, 170, 0, Math.PI * 2); g.fill(); g.beginPath(); g.arc(860, 250, 90, 0, Math.PI * 2); g.fill();
+  g.beginPath(); g.arc(150, 130, 74, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+  g.save(); g.translate(150 - 40, 130 - 40); g.scale(80 / 24, 80 / 24); g.fillStyle = C.o600; g.fill(new Path2D(BONE_PATH)); g.restore();
+  shTxt(g, 'BONE LAB', 258, 128, 96, 900, '#fff', 'left', 740);
+  shTxt(g, 'Kinesiology 2 \u00B7 Chapter 1', 260, 182, 38, 800, 'rgba(255,255,255,.95)', 'left', 740);
+  shTxt(g, 'Types of Bones & Their Properties', 260, 226, 30, 600, 'rgba(255,255,255,.85)', 'left', 740);
+  /* name + title */
+  shTxt(g, D.name, W / 2, 352, 74, 900, C.ink, 'center', 940);
+  const tl = D.title + '  \u00B7  Level ' + (D.lv + 1); g.font = '800 40px ' + FONT; const tw = Math.min(940, g.measureText(tl).width + 90);
+  g.fillStyle = C.o600; shRR(g, (W - tw) / 2, 384, tw, 76, 38); g.fill(); shTxt(g, tl, W / 2, 436, 40, 800, '#fff', 'center', tw - 50);
+  /* points */
+  shTxt(g, pgFmt(D.pts), W / 2, 614, 160, 900, C.o600, 'center', 900);
+  shTxt(g, 'TOTAL POINTS', W / 2, 688, 34, 800, C.mute || '#64748B', 'center');
+  if (D.next) {
+    const bx = 190, bw = 700, pct = clamp((D.pts - D.from) / (D.next.at - D.from), 0, 1);
+    g.fillStyle = C.o100; shRR(g, bx, 716, bw, 22, 11); g.fill(); g.fillStyle = C.o500; shRR(g, bx, 716, Math.max(22, bw * pct), 22, 11); g.fill();
+    shTxt(g, pgFmt(D.next.at - D.pts) + ' points to ' + D.next.n, W / 2, 779, 29, 700, '#475569', 'center', 900);
+  } else shTxt(g, 'Top level reached', W / 2, 760, 32, 800, C.o700, 'center');
+  /* three stat boxes */
+  const boxes = [
+    D.rank ? ['GLOBAL RANK', '#' + D.rank.r, 'of ' + D.rank.n + ' players'] : ['MATCHES', String(D.matches), 'played'],
+    ['ACCURACY', D.acc === null ? '-' : D.acc + '%', 'correct answers'],
+    ['BEST STREAK', String(D.best), 'in a row']
+  ];
+  boxes.forEach((b, i) => {
+    const x = 80 + i * 315, y = 812, w = 290, h = 160;
+    g.fillStyle = '#fff'; shRR(g, x, y, w, h, 26); g.fill(); g.lineWidth = 4; g.strokeStyle = C.o300; g.stroke();
+    shTxt(g, b[0], x + w / 2, y + 42, 24, 900, C.o700, 'center'); shTxt(g, b[1], x + w / 2, y + 108, 68, 900, C.ink, 'center', w - 30); shTxt(g, b[2], x + w / 2, y + 142, 22, 700, '#64748B', 'center', w - 30);
+  });
+  /* last match or badges */
+  const unlocked = D.badges.filter(x => x.on);
+  if (D.last && D.last.rows && D.last.rows.length) {
+    shTxt(g, D.last.kind === 'live' ? 'LAST LIVE MATCH' : 'LAST MATCH', 80, 1032, 28, 900, C.o700, 'left');
+    unlocked.slice(0, 6).forEach((x, i) => shMedal(g, x.b, 984 - i * 62, 1018, 52, true));
+    const rows = D.last.rows.slice(0, 4), gap = rows.length > 3 ? 44 : 50;
+    rows.forEach((r, i) => {
+      const y = 1060 + i * gap; if (r.mine) { g.fillStyle = C.o100; shRR(g, 70, y - 3, 940, gap - 6, 14); g.fill(); }
+      shTxt(g, '#' + r.rank, 94, y + 31, 30, 900, r.rank === 1 ? C.o600 : C.ink2, 'left');
+      shTxt(g, r.name, 190, y + 31, 30, r.mine ? 900 : 700, C.ink, 'left', 640);
+      shTxt(g, String(r.score), 990, y + 31, 30, 900, C.ink, 'right');
+    });
+  } else {
+    shTxt(g, 'BADGES  ' + unlocked.length + ' of ' + D.badges.length, 80, 1032, 28, 900, C.o700, 'left');
+    D.badges.forEach((x, i) => { const col = i % 6, row = Math.floor(i / 6); shMedal(g, x.b, 150 + col * 156, 1096 + row * 96, 84, x.on); });
+  }
+  /* footer */
+  g.fillStyle = C.ink; g.fillRect(0, 1242, W, 108);
+  shTxt(g, 'Think you can beat me?', W / 2, 1288, 36, 900, '#fff', 'center', 940);
+  shTxt(g, shLink().replace(/^https?:\/\//, '').replace(/\/$/, ''), W / 2, 1327, 28, 800, C.o300, 'center', 940);
+  return cvs;
+}
+
+/* modal */
+async function shOpen() {
+  if (SH.busy || !PG.d) return; SH.busy = true;
+  try {
+    const D = shData(), blob = await new Promise(r => shDraw(D).toBlob(r, 'image/png'));
+    if (!blob) throw new Error('no image');
+    if (SH.url) URL.revokeObjectURL(SH.url);
+    SH.blob = blob; SH.url = URL.createObjectURL(blob); SH.file = null;
+    try { SH.file = new File([blob], 'Bone-Lab-result.png', { type: 'image/png' }); } catch (_) { /* old browser: save only */ }
+    SH.text = 'I am ' + D.title + ' (Level ' + (D.lv + 1) + ') with ' + pgFmt(D.pts) + ' points in Bone Lab, the Kinesiology 2 bone game. Can you beat me? ' + shLink();
+    $('#shImg').src = SH.url; setText('#shMsg', ''); $('#shModal').classList.remove('hidden'); Sound.play('click');
+    setTimeout(() => { try { $('#shSend').focus(); } catch (_) { /* ignore */ } }, 40);
+  } catch (e) { console.error('share card', e); } finally { SH.busy = false; }
+}
+function shSaveFile() {
+  if (!SH.url) return false;
+  try { const a = document.createElement('a'); a.href = SH.url; a.download = 'Bone-Lab-result.png'; document.body.appendChild(a); a.click(); setTimeout(() => a.remove(), 400); } catch (_) { return false; }
+  pgFlag('shared'); return true;
+}
+$('#shSend').addEventListener('click', async () => {
+  try {
+    if (SH.file && navigator.share && navigator.canShare && navigator.canShare({ files: [SH.file] })) {
+      await navigator.share({ files: [SH.file], title: 'Bone Lab', text: SH.text });
+      pgFlag('shared'); setText('#shMsg', 'Shared. Good luck in the ranking!'); return;
+    }
+  } catch (e) { if (e && e.name === 'AbortError') return; }
+  if (shSaveFile()) setText('#shMsg', 'Sharing is not available in this browser, so the picture was saved. Attach it to your WhatsApp message.');
+});
+$('#shSave').addEventListener('click', () => { if (shSaveFile()) setText('#shMsg', 'Picture saved.'); });
+$('#shClose').addEventListener('click', () => { $('#shModal').classList.add('hidden'); });
+window.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('#shModal').classList.contains('hidden')) { e.preventDefault(); e.stopImmediatePropagation(); $('#shModal').classList.add('hidden'); } }, true);
+$('#endShare').addEventListener('click', () => shOpen());
+
+/* =====================================================================
    LIVE ROOM — everyone plays at the same time from their own phone.
-   Talks to server.js (rooms, teams, scores) with fetch + Server-Sent Events.
+   Two ways to connect (same screens, same rules):
+   - SERVER mode: talks to server.js with fetch + Server-Sent Events.
+   - RELAY mode (GitHub Pages, no server): the host's phone runs the room, see relay.js.
    ===================================================================== */
 const L = {
   api: null, code: '', pid: '', token: '', hostKey: '', name: '', snap: null, off: 0, offs: [], es: null, screen: 'none',
   playing: false, finished: false, game: 'runner', ready: false, dirty: false, lastSent: 0, closed: false, switching: false,
-  form: { minutes: 10, teamMode: 'sum', role: 'play' }, join: { code: '', name: '', teams: null, hostKey: '' }, rt: 0, tries: 0
+  form: { minutes: 10, teamMode: 'sum', role: 'play' }, join: { code: '', name: '', teams: null, hostKey: '' }, rt: 0, tries: 0, relay: false, relayName: '', probing: false, lastV: 0
 };
 const LKEY = 'kin2-live-session', LNAME = 'kin2-live-name';
 const tcol = ci => TEAM_COLORS[ci] || '#64748B';
@@ -3098,9 +4403,11 @@ const liveLeft = () => (L.snap && L.snap.endsAt ? Math.max(0, (L.snap.endsAt - l
 const liveTotalSec = () => (L.snap && L.snap.endsAt ? Math.max(1, (L.snap.endsAt - L.snap.startsAt) / 1000) : 1);
 const myPlayer = () => (L.snap ? L.snap.players.find(p => p.id === L.pid) : null);
 const liveDirty = () => { L.dirty = true; };
+const shareUrl = () => location.href.split(/[?#]/)[0] + '?room=' + L.code;
 
 /* ------------------------------------------------------------ network */
 async function lapi(path, body) {
+  if (L.relay) return relayApi(path, body);
   try {
     const opt = body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { method: 'GET' };
     const r = await fetch('api/' + path, opt);
@@ -3119,18 +4426,22 @@ const savedName = () => { try { return localStorage.getItem(LNAME) || ''; } catc
 function setConn(ok) { $('#liveConn').classList.toggle('hidden', ok); }
 function applySnap(s) {
   if (!s) return;
+  if (L.snap && s.v && L.snap.v && s.code === L.snap.code && s.v < L.snap.v) return;      // an older snapshot that arrived late: ignore it
   L.snap = s;
   L.offs.push(s.now - Date.now()); if (L.offs.length > 7) L.offs.shift();
   const so = L.offs.slice().sort((a, b) => a - b); L.off = so[so.length >> 1];
   liveStep(); liveRefresh();
 }
+function liveKicked() { L.closed = true; if (L.es) { try { L.es.close(); } catch (_) { } } clearSession(); liveNotice('Removed from the room', 'The host removed you from this room.', 'OK', () => location.replace(location.pathname)); }
+function liveClosed() { L.closed = true; if (L.es) { try { L.es.close(); } catch (_) { } } clearSession(); liveNotice('Room closed', 'The host closed this room.', 'OK', () => location.replace(location.pathname)); }
 function connect() {
+  if (L.relay) { relayConnect(); return; }
   if (L.es) { try { L.es.close(); } catch (_) { } }
   if (!window.EventSource) { liveNotice('Browser not supported', 'This browser cannot receive live updates. Please open the game in Chrome, Safari or Edge.', 'OK', () => location.replace(location.pathname)); return; }
   const es = L.es = new EventSource('api/events?code=' + enc(L.code) + '&pid=' + enc(L.pid) + '&token=' + enc(L.token));
   es.addEventListener('snap', e => { setConn(true); L.tries = 0; try { applySnap(JSON.parse(e.data)); } catch (err) { console.error(err); } });
-  es.addEventListener('kicked', () => { L.closed = true; es.close(); clearSession(); liveNotice('Removed from the room', 'The host removed you from this room.', 'OK', () => location.replace(location.pathname)); });
-  es.addEventListener('closed', () => { L.closed = true; es.close(); clearSession(); liveNotice('Room closed', 'The host closed this room.', 'OK', () => location.replace(location.pathname)); });
+  es.addEventListener('kicked', () => { es.close(); liveKicked(); });
+  es.addEventListener('closed', () => { es.close(); liveClosed(); });
   es.onerror = () => {
     setConn(false);
     if (es.readyState === 2 && !L.closed) {            // browser gave up: try again ourselves
@@ -3146,7 +4457,7 @@ function connect() {
 }
 function sessionLost() {
   L.closed = true; clearSession(); if (L.es) { try { L.es.close(); } catch (_) { } }
-  liveNotice('Room not found', 'This room is no longer available. The server may have restarted. Ask the host to create a new room.', 'OK', () => location.replace(location.pathname));
+  liveNotice('Room not found', 'This room is no longer available. The host may have closed it or left. Ask the host to create a new room.', 'OK', () => location.replace(location.pathname));
 }
 
 /* ------------------------------------------------------------ notices */
@@ -3262,7 +4573,7 @@ function tplTeam() {
     <p id="lvErr" class="err hidden"></p></div>`;
 }
 function tplWait() {
-  const url = location.origin + location.pathname + '?room=' + L.code;
+  const url = shareUrl();
   return `<div class="lvgrid appear">
     <div class="card pad col" style="gap:14px">
       <div><span class="chip chip-solid">Live room</span><div class="roomcode tnum" aria-label="Room code">${esc(L.code)}</div>
@@ -3286,6 +4597,7 @@ function tplWait() {
         <div><div class="small" style="font-weight:900;color:var(--ink);margin-bottom:6px">Team score</div><div id="wTm"></div></div>
         <button id="wStart" class="btn btn-primary btn-lg btn-block" type="button" data-a="start">Start for everyone</button>
         <p id="wHostNote" class="small muted" style="text-align:center;font-weight:700"></p>
+        <p id="wRelayNote" class="small hidden" style="text-align:center;font-weight:800;color:var(--o800,#9A3412)">Your phone runs this room. Keep this page open and the screen on until the match ends.</p>
         <button class="btn btn-danger btn-sm" type="button" data-a="closeroom">Close room</button>
       </div>
       <div id="wGuest" class="note"><b>Waiting for the host</b>The host will start the match for everyone. Stay on this page.</div>
@@ -3304,7 +4616,10 @@ function tplFinal() {
     <h2 id="fTitle" class="h2" style="font-size:30px;margin:8px 0 2px">Match results</h2>
     <p id="fSub" class="sub" style="font-size:13px"></p>
     <div id="fBody"></div>
+    <p id="fGlobal" class="gbline hidden"></p>
     <div class="row wrapx" style="justify-content:center;margin-top:16px">
+      <button class="btn btn-soft" type="button" data-a="rshare">Share my result</button>
+      <button class="btn btn-soft" type="button" data-a="rprac">Practice weak topics</button>
       <button class="btn btn-soft" type="button" data-a="csv">Save results (.csv)</button>
       <button id="fAgain" class="btn btn-primary hidden" type="button" data-a="again">Play again with this room</button>
       <button class="btn btn-ghost" type="button" data-a="leave">Leave room</button>
@@ -3312,15 +4627,15 @@ function tplFinal() {
     <p id="fGuest" class="small muted mt12 hidden">Waiting for the host to start another round. Stay on this page.</p></div>`;
 }
 function tplConnecting() {
-  return `<div class="card pad lvcard appear" style="text-align:center"><span class="chip">Live room</span><h2 class="h2 mt12">Reconnecting to room ${esc(L.code)}...</h2><p class="sub">If this takes more than a minute, the server may be waking up.</p>
+  return `<div class="card pad lvcard appear" style="text-align:center"><span class="chip">Live room</span><h2 class="h2 mt12">Reconnecting to room ${esc(L.code)}...</h2><p class="sub">If this takes more than a minute, the host may be offline or the connection is slow.</p>
     <button class="btn btn-ghost btn-sm mt16" type="button" data-a="leave">Cancel</button></div>`;
 }
 function renderLive() {
-  const box = $('#liveBox'), s = L.screen;
+  const box = $('#liveBox'), s = L.screen; L._cache = {};          // a fresh screen must never be skipped because of a stale cache
   if (s === 'create') box.innerHTML = tplCreate();
   else if (s === 'join') box.innerHTML = tplJoin();
   else if (s === 'team') box.innerHTML = tplTeam();
-  else if (s === 'wait') { box.innerHTML = tplWait(); L._cache = {}; updateWait(); }
+  else if (s === 'wait') { box.innerHTML = tplWait(); updateWait(); }
   else if (s === 'board') { box.innerHTML = tplBoard(); updateBoardScreen(); }
   else if (s === 'final') { box.innerHTML = tplFinal(); updateFinal(); }
   else if (s === 'connecting') box.innerHTML = tplConnecting();
@@ -3340,7 +4655,7 @@ function updateWait() {
   }).join('');
   setIf('#wRoster', groups + (spec.length ? `<div class="small muted" style="margin-top:6px;font-weight:800">${spec.map(p => esc(p.name)).join(', ')} is hosting (watching only)</div>` : '') || '<p class="sub">Nobody has joined yet.</p>');
   $('#wPlay').classList.toggle('hidden', !!me.s); $('#wSwitch').classList.toggle('hidden', !!me.s);
-  $('#wHost').classList.toggle('hidden', !me.h); $('#wGuest').classList.toggle('hidden', !!me.h);
+  $('#wHost').classList.toggle('hidden', !me.h); $('#wGuest').classList.toggle('hidden', !!me.h); $('#wRelayNote').classList.toggle('hidden', !(L.relay && me.h));
   setIf('#wGames', GKEYS.map(k => `<button type="button" class="gp ${k === L.game ? 'on' : ''}" data-a="game" data-g="${k}">${GAMES[k].icon}<span>${esc(GAMES[k].name)}</span></button>`).join(''));
   const rb = $('#wReady'); if (rb) { rb.textContent = L.ready ? 'Ready. Waiting for the host' : 'I am ready'; rb.classList.toggle('btn-soft', L.ready); rb.classList.toggle('btn-green', !L.ready); }
   setText('#wReadyInfo', `${playing.filter(p => p.r).length} of ${playing.length} ready`);
@@ -3376,6 +4691,7 @@ function updateFinal() {
   const h = `<div class="podium" style="grid-template-columns:repeat(${order.length},1fr)">${pod}</div><h3 class="h3" style="text-align:left;margin:8px 0">Teams</h3><div class="scroll-x"><table class="tbl">${t1}</table></div>
     <div class="awards">${awards}</div><h3 class="h3" style="text-align:left;margin:8px 0">Players</h3><div class="scroll-x"><table class="tbl">${t2}</table></div>${rev}`;
   setIf('#fBody', h);
+  if (ended) { pgMatchDone('live:' + L.code + ':' + s.endsAt, true); pgLastLive(B); gbEndLine('#fGlobal'); }
 }
 
 /* ------------------------------------------------------------ the countdown overlay */
@@ -3403,7 +4719,7 @@ function liveStep() {
   }
   L.prevPhase = s.phase;
   if (s.phase === 'playing') {
-    if (me.s) { if (L.screen !== 'board') showLive('board'); } else if (t < s.startsAt - 2200 && !inWaitScreen()) showLive('wait');
+    if (me.s) { if (t < s.endsAt) { if (L.screen !== 'board') showLive('board'); } else if (L.screen !== 'final') showLive('final'); } else if (t < s.startsAt - 2200 && !inWaitScreen()) showLive('wait');
     if (t < s.startsAt - 2200) { showCount(Math.ceil((s.startsAt - 2200 - t) / 1000)); return; }
     hideCount();
     if (t < s.endsAt) { if (!me.s && !L.playing && !L.finished) beginPlay(me); if (L.playing) liveClocks(); }
@@ -3439,6 +4755,7 @@ function stopPlay() {            // leave the arena without finishing the room
 }
 function timeUp() {
   if (!L.playing) return; liveReport(true); L.finished = true;
+  if (L.relay) { setTimeout(() => liveReport(true), 1200); setTimeout(() => liveReport(true), 2600); }   // the relay can drop a message: send the final score three times
   stopPlay(); Sound.play('win'); showLive('final');
 }
 function liveReport(force) {
@@ -3451,7 +4768,8 @@ setInterval(() => {
   if (L.playing) { const due = Date.now() - L.lastSent; if ((L.dirty && due >= 900) || due >= 6000) liveReport(); }
   liveStep();
 }, 300);
-setInterval(() => { if (L.pid && !L.closed) lapi('ping'); }, 40000);   // keeps free hosting awake while a room is open
+setInterval(() => { if (L.pid && !L.closed && !L.relay) lapi('ping'); }, 40000);   // keeps free hosting awake while a room is open
+setInterval(() => { if (L.pid && !L.closed && L.relay) lpost('hb', {}); }, 4000);    // relay mode: tells the host this phone is still here
 
 function liveRefresh() {
   if (L.screen === 'wait') updateWait(); else if (L.screen === 'board') updateBoardScreen(); else if (L.screen === 'final') updateFinal();
@@ -3492,7 +4810,8 @@ function liveHostEnd() {
   confirmBox('End the match for everyone?', 'Every phone stops now and the final results appear.', 'End match', async () => { $('#boardModal').classList.add('hidden'); await lpost('host', { action: 'end' }); });
 }
 function liveLeave() {
-  confirmBox('Leave this room?', 'Your points stay on the board, but you cannot rejoin as the same player.', 'Leave', async () => {
+  const hr = L.relay && myPlayer() && myPlayer().h;
+  confirmBox(hr ? 'Close this room?' : 'Leave this room?', hr ? 'Your phone is the room, so leaving closes it for everyone.' : 'Your points stay on the board, but you cannot rejoin as the same player.', hr ? 'Close room' : 'Leave', async () => {
     L.closed = true; if (L.es) { try { L.es.close(); } catch (_) { } }
     await lpost('leave', {}); clearSession(); location.replace(location.pathname);
   });
@@ -3531,12 +4850,12 @@ async function liveAct(a, el) {
       L.switching = true; L.join = Object.assign({}, L.join, { code: L.code, teams: r.teams }); showLive('team'); break;
     }
     case 'copy': {
-      const url = location.origin + location.pathname + '?room=' + L.code;
+      const url = shareUrl();
       try { await navigator.clipboard.writeText(url); el.textContent = 'Copied'; } catch (_) { const r = document.createRange(); r.selectNodeContents($('#wUrl')); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); el.textContent = 'Select and copy'; }
       setTimeout(() => { el.textContent = 'Copy link'; }, 1600); break;
     }
     case 'share': {
-      const url = location.origin + location.pathname + '?room=' + L.code;
+      const url = shareUrl();
       window.open('https://wa.me/?text=' + enc('Join my Bone Lab live room (code ' + L.code + '): ' + url), '_blank', 'noopener'); break;
     }
     case 'game': L.game = el.dataset.g; Sound.play('click'); L._cache = {}; updateWait(); if (L.ready) lpost('ready', { ready: true, game: L.game }); break;
@@ -3554,6 +4873,8 @@ async function liveAct(a, el) {
     case 'again': await hostAct('again'); break;
     case 'leave': liveLeave(); break;
     case 'csv': liveCsv(); break;
+    case 'rshare': shOpen(); break;
+    case 'rprac': prStart(); break;
   }
 }
 async function chooseTeam(extra) {
@@ -3598,12 +4919,25 @@ $('#liveJoinBtn').addEventListener('click', () => { L.join = { code: ($('#liveJo
 $('#liveJoinCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#liveJoinBtn').click(); });
 $('#liveStatus').addEventListener('click', () => { if (L.api === false) liveInit(); });
 
+function liveStatusUI() {
+  const st = $('#liveStatus'), ok = L.api;
+  if (L.relay && L.probing) { st.textContent = 'Testing live connection...'; st.className = 'chip'; $('#liveCreateBtn').disabled = false; $('#liveJoinBtn').disabled = false; $('#liveJoinCode').disabled = false; $('#liveHint').classList.add('hidden'); return; }
+  st.textContent = ok ? (L.relay ? 'Live connection ready' + (L.relayName ? ' (' + L.relayName + ')' : '') : 'Server connected') : (L.relay ? 'Live connection blocked (tap to retry)' : 'No internet (tap to retry)');
+  st.className = 'chip ' + (ok ? 'chip-green' : 'chip-red');
+  $('#liveCreateBtn').disabled = !ok; $('#liveJoinBtn').disabled = !ok; $('#liveJoinCode').disabled = !ok;
+  $('#liveHint').classList.toggle('hidden', ok);
+}
 async function liveInit() {
-  const st = $('#liveStatus'); st.textContent = 'Checking server...'; st.className = 'chip';
-  if (location.protocol === 'file:') L.api = false; else { const r = await lapi('ping'); L.api = !!(r && r.ok); }
-  st.textContent = L.api ? 'Server connected' : 'No server (tap to retry)'; st.className = 'chip ' + (L.api ? 'chip-green' : 'chip-red');
-  $('#liveCreateBtn').disabled = !L.api; $('#liveJoinBtn').disabled = !L.api; $('#liveJoinCode').disabled = !L.api;
-  $('#liveHint').classList.toggle('hidden', L.api);
+  const st = $('#liveStatus'); st.textContent = 'Checking connection...'; st.className = 'chip';
+  let ok = false; L.relay = false; L.relayName = '';
+  if (location.protocol !== 'file:') { const r = await lapi('ping'); ok = !!(r && r.ok); }
+  if (!ok) {                                                         // no game server here: use the relay (nothing to install)
+    L.relay = true; ok = navigator.onLine !== false; $('#liveConn').textContent = 'Reconnecting to the host...';
+    if (ok) { L.probing = true; relayProbe().then(name => {            // check in the background that the free relay is reachable from this phone
+      L.probing = false; L.relayName = name; if (!L.pid) { L.api = !!name; } liveStatusUI();
+    }); }
+  }
+  L.api = ok; liveStatusUI();
   if (!L.api) return;
   const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase(), ses = loadSession();
   if (ses && ses.code && (!room || room === ses.code)) { resumeSession(ses); return; }
@@ -3613,18 +4947,25 @@ async function liveInit() {
 async function resumeSession(ses) {
   Object.assign(L, { code: ses.code, pid: ses.pid, token: ses.token, name: ses.name, hostKey: ses.hostKey || '', closed: false }); S.live = L;
   showLive('connecting');
+  if (L.relay && ses.hostKey && !(Relay.host && Relay.host.code === ses.code)) {          // the host's page was reloaded: bring the room back
+    const hr = await relayRestoreHost(ses.code, ses.hostKey);
+    if (hr === 'offline') { if (++L.tries < 10) { setTimeout(() => resumeSession(ses), 2500); return; } liveNotice('Cannot connect', 'Check your internet connection and try again.', 'Try again', () => resumeSession(ses)); return; }
+    if (!hr) { clearSession(); L.pid = ''; S.live = null; location.replace(location.pathname); return; }
+  }
   const r = await lpost('join', {});
   if (!r.ok) {
     if (r.status === 404 || r.status === 410) { clearSession(); L.pid = ''; S.live = null; location.replace(location.pathname); return; }
     if (++L.tries < 10) { setTimeout(() => resumeSession(ses), 2500); return; }
-    liveNotice('Cannot reach the server', r.error || 'Try again in a moment.', 'Try again', () => resumeSession(ses)); return;
+    liveNotice(L.relay ? 'Cannot reach the host' : 'Cannot reach the server', r.error || 'Try again in a moment.', 'Try again', () => resumeSession(ses)); return;
   }
   applySnap(r.snap); connect();
 }
 
 boot();
 liveInit();
-window.BoneLab={L,liveBoard,S,GAMES,QB,askModal,answerModal,loadGame,startMatch,endTurn,addTeam,registerAnswer,pickQ,mcq,addPoints,total,FX,Qm,showStandings,finishMatch,keysDown,Slow,slowmo,setFocus,syncFocus,getW:()=>W,getH:()=>H};
+gbInit();
+pgInit();
+window.BoneLab={endRound,PG,pgCheck,pgAnswer,pgRound,pgMatchDone,pgWeakest,pgRender,PR,prStart,prAnswer,prNext,prClose,prPick,SH,shOpen,shData,shDraw,BADGES,LEVELS,lvIndex,GB,gbMerged,gbRender,gbAdd,gbPublishAll,gbTick,gbPeek,gbSubmit,gbWatch,gbLineHTML,L,lapi,lpost,hostAct,Relay,RELAY_BROKERS,liveBoard,S,GAMES,QB,askModal,answerModal,loadGame,startMatch,endTurn,addTeam,registerAnswer,pickQ,mcq,addPoints,total,FX,Qm,showStandings,finishMatch,keysDown,Slow,slowmo,setFocus,syncFocus,getW:()=>W,getH:()=>H};
 
 })();
 </script>
